@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, TextChannel, Message } from 'discord.js';
 import { backfillLog } from '../db';
+import { ProfileService } from '../services/profile';
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -17,6 +18,11 @@ module.exports = {
                         .setMaxValue(30)
                         .setRequired(false)
                 )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('run-auto-tag-all')
+                .setDescription('서버의 모든 유저에 대해 자동 태그 작업을 실행합니다 (오래 걸릴 수 있음)')
         ),
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'backfill') {
@@ -95,6 +101,60 @@ module.exports = {
             } catch (error) {
                 console.error("Error in backfill:", error);
                 await interaction.editReply("대화 기록을 가져오는 중 오류가 발생했습니다.");
+            }
+        } else if (interaction.options.getSubcommand() === 'run-auto-tag-all') {
+            await interaction.deferReply({ ephemeral: true });
+
+            if (!interaction.guild) {
+                await interaction.editReply("이 명령어는 서버 내에서만 실행할 수 있습니다.");
+                return;
+            }
+
+            try {
+                await interaction.editReply("서버 멤버를 가져오는 중...");
+                const members = await interaction.guild.members.fetch();
+                const totalMembers = members.size;
+                let processedCount = 0;
+                let updatedCount = 0;
+                let skippedCount = 0;
+
+                await interaction.editReply(`총 ${totalMembers}명의 유저를 찾았습니다. 분석을 시작합니다...`);
+
+                for (const [id, member] of members) {
+                    if (member.user.bot) continue;
+
+                    try {
+                        // Using false for manualTrigger to reduce spamming logs/warnings for skipped users
+                        // Wait a bit to avoid rate limits? (simple delay)
+
+                        const result = await ProfileService.autoTagUser(id, member.user.username, false);
+
+                        if (result.success) {
+                            updatedCount++;
+                        } else {
+                            skippedCount++;
+                        }
+
+                    } catch (err) {
+                        console.error(`Failed to auto-tag user ${id}:`, err);
+                    }
+
+                    processedCount++;
+
+                    // Update progress every 10 users
+                    if (processedCount % 10 === 0) {
+                        await interaction.editReply(`진행 중... (${processedCount}/${totalMembers}) | 업데이트됨: ${updatedCount}`);
+                    }
+
+                    // Simple rate limit protection: 1 sec delay between calls
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+
+                await interaction.editReply(`✅ 모든 작업 완료! 총 ${processedCount}명 처리, **${updatedCount}명 프로필 업데이트됨**.`);
+
+            } catch (error) {
+                console.error("Error in run-auto-tag-all:", error);
+                await interaction.editReply("작업 수행 중 오류가 발생했습니다.");
             }
         }
     },

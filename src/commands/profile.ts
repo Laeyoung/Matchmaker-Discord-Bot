@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import { updateUser, getUser, getUserRecentLogs } from '../db';
 import { AIService } from '../services/ai';
+import { ProfileService } from '../services/profile';
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -51,49 +52,8 @@ module.exports = {
             const userId = interaction.user.id;
             const username = interaction.user.username;
 
-            try {
-                // 1. Get current user data
-                const user = await getUser(userId);
-                const currentRole = user?.role || '';
-                const currentInterests = user?.interests || '';
-
-                // 2. Fetch recent logs
-                const logs = await getUserRecentLogs(userId, 100);
-                if (logs.length < 5) { // Lower threshold for manual trigger than background job
-                    await interaction.editReply("분석할 최근 메시지가 충분하지 않습니다. 대화를 좀 더 나눠보세요!");
-                    return;
-                }
-
-                const messages = logs.map(l => l.content);
-
-                // 3. Ask AI
-                const suggestions = await AIService.suggestInterests(messages, currentInterests);
-
-                if (suggestions.length === 0) {
-                    await interaction.editReply("최근 메시지를 분석했지만 새로운 관심사를 찾지 못했습니다.");
-                    return;
-                }
-
-                // 4. Merge and Update
-                // valid CSV string
-                const existingList = currentInterests.split(',').map(s => s.trim()).filter(s => s.length > 0);
-                // Filter out duplicates (case-insensitive check might be better but simple strict check for now)
-                const newTags = suggestions.filter(s => !existingList.includes(s));
-
-                if (newTags.length === 0) {
-                    await interaction.editReply("관심사 주제를 찾았지만, 이미 프로필에 등록되어 있습니다!");
-                    return;
-                }
-
-                const updatedInterests = [...existingList, ...newTags].join(', ');
-
-                await updateUser(userId, username, currentRole, updatedInterests);
-                await interaction.editReply(`✅ 프로필이 업데이트되었습니다! 추가됨: **${newTags.join(', ')}**`);
-
-            } catch (error) {
-                console.error("Error in auto-tag:", error);
-                await interaction.editReply("프로필을 분석하는 동안 문제가 발생했습니다.");
-            }
+            const result = await ProfileService.autoTagUser(userId, username, true);
+            await interaction.editReply(result.message);
         } else if (interaction.options.getSubcommand() === 'view') {
             await interaction.deferReply({ ephemeral: true });
             const userId = interaction.user.id;
