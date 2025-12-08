@@ -1,10 +1,14 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GemBack } from 'gemback';
 import dotenv from 'dotenv';
 dotenv.config();
 
 const apiKey = process.env.GEMINI_API_KEY;
-const genAI = new GoogleGenerativeAI(apiKey || '');
-const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+
+const client = new GemBack({
+    apiKey: apiKey,
+    fallbackOrder: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
+    logLevel: 'error'
+});
 
 export class AIService {
     static async summarizeChat(messages: string[]): Promise<string> {
@@ -19,9 +23,8 @@ export class AIService {
     `;
 
         try {
-            const result = await model.generateContent(prompt);
-            const response = await result.response;
-            return response.text();
+            const response = await client.generate(prompt);
+            return response.text;
         } catch (error) {
             console.error('Error calling Gemini API for summarization:', error);
             return '요약을 생성하는데 실패했습니다.';
@@ -46,9 +49,8 @@ export class AIService {
     `;
 
         try {
-            const result = await model.generateContent(prompt);
-            const response = await result.response;
-            let text = response.text();
+            const response = await client.generate(prompt);
+            let text = response.text;
             // Cleanup markdown if present
             text = text.replace(/```json/g, '').replace(/```/g, '');
             const userIds = JSON.parse(text);
@@ -85,9 +87,8 @@ export class AIService {
     `;
 
         try {
-            const result = await model.generateContent(prompt);
-            const response = await result.response;
-            let text = response.text();
+            const response = await client.generate(prompt);
+            let text = response.text;
             text = text.replace(/```json/g, '').replace(/```/g, '');
             const interests = JSON.parse(text);
             return Array.isArray(interests) ? interests : [];
