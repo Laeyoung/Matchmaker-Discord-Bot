@@ -30,6 +30,7 @@ export interface User {
 
 export interface ChannelLog {
     id: string; // Firestore IDs are strings
+    guild_id: string;
     channel_id: string;
     user_id: string;
     user_name: string;
@@ -68,16 +69,18 @@ export async function updateUserLastAnalyzed(id: string) {
 }
 
 // Channel Operations
-export async function updateChannel(id: string, name: string) {
+export async function updateChannel(id: string, guildId: string, name: string) {
     await db.collection('channels').doc(id).set({
+        guild_id: guildId,
         name,
         last_scanned_at: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 }
 
 // Logging Operations
-export async function logMessage(channelId: string, userId: string, userName: string, content: string) {
+export async function logMessage(guildId: string, channelId: string, userId: string, userName: string, content: string) {
     await db.collection('channel_logs').add({
+        guild_id: guildId,
         channel_id: channelId,
         user_id: userId,
         user_name: userName,
@@ -99,6 +102,7 @@ export async function getRecentLogs(channelId: string, limit: number = 50): Prom
         const ts = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toISOString() : new Date().toISOString();
         return {
             id: doc.id,
+            guild_id: data.guild_id || '',
             channel_id: data.channel_id,
             user_id: data.user_id,
             user_name: data.user_name,
@@ -120,6 +124,7 @@ export async function getUserRecentLogs(userId: string, limit: number = 100): Pr
         const ts = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toISOString() : new Date().toISOString();
         return {
             id: doc.id,
+            guild_id: data.guild_id || '',
             channel_id: data.channel_id,
             user_id: data.user_id,
             user_name: data.user_name,

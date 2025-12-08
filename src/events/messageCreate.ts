@@ -6,11 +6,12 @@ export async function handleMessageCreate(message: Message) {
     if (!message.guild) return; // Ignore DMs
 
     // 1. Update Channel Data
-    await updateChannel(message.channelId, (message.channel as any).name || 'Unknown Channel');
+    await updateChannel(message.channelId, message.guild.id, (message.channel as any).name || 'Unknown Channel');
 
     // 2. Log Message
     try {
         await logMessage(
+            message.guild.id,
             message.channelId,
             message.author.id,
             message.author.username,
