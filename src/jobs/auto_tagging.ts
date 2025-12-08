@@ -36,7 +36,7 @@ async function runAutoTagging(client: Client) {
             const logs = await getUserRecentLogs(user.id, 100);
 
             // Require a minimum amount of activity to analyze
-            if (logs.length < 20) return;
+            if (logs.length < 20) continue;
 
             const messages = logs.map(l => l.content);
             const currentInterests = user.interests || '';
