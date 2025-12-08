@@ -2,6 +2,19 @@
 
 All notable changes to the Matchmaker Discord Bot project will be documented in this file.
 
+## [0.2.0] - 2025-12-08
+
+### Added
+-   **Admin Commands**:
+    -   `/admin backfill`: Fetches and stores recent chat history to populate the database with correct timestamps.
+    -   `/admin run-auto-tag-all`: Bulk processes all server members to generate interest tags using AI (sequentially with rate limiting).
+-   **Services**:
+    -   `ProfileService`: Reusable logic for user profile analysis.
+-   **Permissions**: Updated instructions for `GuildMembers` and `MessageContent` intents.
+
+### Fixed
+-   **Interaction Handling**: Fixed a crash where the bot attempted to reply to expired/unknown interactions.
+
 ## [0.1.0] - 2025-12-08
 
 ### Added

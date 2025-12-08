@@ -26,6 +26,14 @@ AI-powered discovery tools.
     -   *Example*: `/match people query: "Looking for a co-founder"`
 -   **`/match lounge`**
     -   Summarizes the last 50 messages in the current channel to help you understand the current conversation topic.
+    -   Summarizes the last 50 messages in the current channel to help you understand the current conversation topic.
+
+### `/admin`
+Administrative tools for server management.
+-   **`/admin backfill [days]`**
+    -   Imports recent chat history (default 7 days) from the current channel into the database. Timestamps are preserved.
+-   **`/admin run-auto-tag-all`**
+    -   Triggers the auto-tagging process for **all users** in the server. Useful for initializing profiles after a backfill.
 
 ## 🛠️ Tech Stack
 
