@@ -33,9 +33,9 @@ async function runTest() {
     // Test 2: Matching
     console.log('\n[Test 2] Matching');
     const profiles = [
-        { id: '1', bio: 'I love coding and hiking', interests: 'Typescript, Nature' },
-        { id: '2', bio: 'Gaming is life', interests: 'FPS, RPG, League' },
-        { id: '3', bio: 'Frontend dev looking for friends', interests: 'React, CSS, Design' }
+        { id: '1', role: '⚒️ 문제 해결자', interests: 'Typescript, Nature' },
+        { id: '2', role: '💼 문제 보유자', interests: 'FPS, RPG, League' },
+        { id: '3', role: '🌈 연결자', interests: 'React, CSS, Design' }
     ];
     const query = 'Programming';
     console.log(`Query: "${query}"`);

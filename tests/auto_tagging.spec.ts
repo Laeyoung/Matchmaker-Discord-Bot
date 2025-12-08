@@ -55,11 +55,11 @@ describe('Auto-Profile Tagging Job', () => {
         const tenDaysAgo = new Date(today.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString();
 
         const mockUsers = [
-            { id: '1', bio: 'Dev', interests: 'JS', last_analyzed_at: tenDaysAgo }, // Target: Talks React
-            { id: '2', bio: 'Student', interests: '', last_analyzed_at: null },      // Target: Talks Gaming
-            { id: '3', bio: 'Quiet', interests: 'Reading', last_analyzed_at: null }, // Skip: Too few logs
-            { id: '4', bio: 'Recent', interests: 'Cooking', last_analyzed_at: twoDaysAgo }, // Skip: Cooldown
-            { id: '5', bio: 'Bored', interests: 'Politics', last_analyzed_at: null }, // Skip: No new interests
+            { id: '1', role: '⚒️ 문제 해결자', interests: 'JS', last_analyzed_at: tenDaysAgo }, // Target: Talks React
+            { id: '2', role: '💼 문제 보유자', interests: '', last_analyzed_at: null },      // Target: Talks Gaming
+            { id: '3', role: '🌈 연결자', interests: 'Reading', last_analyzed_at: null }, // Skip: Too few logs
+            { id: '4', role: '💼 문제 보유자', interests: 'Cooking', last_analyzed_at: twoDaysAgo }, // Skip: Cooldown
+            { id: '5', role: '🌈 연결자', interests: 'Politics', last_analyzed_at: null }, // Skip: No new interests
         ];
 
         // @ts-ignore
@@ -169,11 +169,11 @@ describe('Auto-Profile Tagging Job', () => {
         const twoDaysAgo = new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
 
         const mockUsers = [
-            { id: 'kr_1', bio: 'AI 연구원', interests: 'Python', last_analyzed_at: null },      // Target: AI
-            { id: 'kr_2', bio: '예비 창업가', interests: '', last_analyzed_at: null },           // Target: Startup
-            { id: 'kr_3', bio: '영업 사원', interests: 'Sales', last_analyzed_at: null },       // Target: Business
-            { id: 'kr_4', bio: '조용한 유저', interests: '', last_analyzed_at: null },           // Skip: < 20 logs
-            { id: 'kr_5', bio: '최근 검사됨', interests: 'Marketing', last_analyzed_at: twoDaysAgo }, // Skip: Cooldown
+            { id: 'kr_1', role: '⚒️ 문제 해결자', interests: 'Python', last_analyzed_at: null },      // Target: AI
+            { id: 'kr_2', role: '💼 문제 보유자', interests: '', last_analyzed_at: null },           // Target: Startup
+            { id: 'kr_3', role: '🌈 연결자', interests: 'Sales', last_analyzed_at: null },       // Target: Business
+            { id: 'kr_4', role: '🌈 연결자', interests: '', last_analyzed_at: null },           // Skip: < 20 logs
+            { id: 'kr_5', role: '💼 문제 보유자', interests: 'Marketing', last_analyzed_at: twoDaysAgo }, // Skip: Cooldown
         ];
 
         // @ts-ignore
