@@ -27,7 +27,7 @@ module.exports = {
             // We pass formatted profiles to AI
             const profiles = allUsers.map((u: any) => ({
                 id: u.id,
-                bio: u.bio || '',
+                role: u.role || '',
                 interests: u.interests || ''
             }));
 

@@ -10,7 +10,16 @@ module.exports = {
             subcommand
                 .setName('update')
                 .setDescription('자기소개와 관심사를 업데이트합니다')
-                .addStringOption(option => option.setName('bio').setDescription('자신에 대한 짧은 소개').setRequired(true))
+                .addStringOption(option =>
+                    option.setName('role')
+                        .setDescription('당신의 역할을 선택해주세요')
+                        .setRequired(true)
+                        .addChoices(
+                            { name: '💼 문제 보유자', value: '💼 문제 보유자' },
+                            { name: '🌈 연결자', value: '🌈 연결자' },
+                            { name: '⚒️ 문제 해결자', value: '⚒️ 문제 해결자' }
+                        )
+                )
                 .addStringOption(option => option.setName('interests').setDescription('관심사 (쉼표로 구분, 예: AI, 게임, 등산)').setRequired(true))
         )
         .addSubcommand(subcommand =>
@@ -25,13 +34,13 @@ module.exports = {
         ),
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'update') {
-            const bio = interaction.options.getString('bio', true);
+            const role = interaction.options.getString('role', true);
             const interests = interaction.options.getString('interests', true);
             const userId = interaction.user.id;
             const username = interaction.user.username;
 
             try {
-                await updateUser(userId, username, bio, interests);
+                await updateUser(userId, username, role, interests);
                 await interaction.reply({ content: '프로필이 성공적으로 업데이트되었습니다!', ephemeral: true });
             } catch (error) {
                 console.error(error);
@@ -45,7 +54,7 @@ module.exports = {
             try {
                 // 1. Get current user data
                 const user = await getUser(userId);
-                const currentBio = user?.bio || '';
+                const currentRole = user?.role || '';
                 const currentInterests = user?.interests || '';
 
                 // 2. Fetch recent logs
@@ -78,7 +87,7 @@ module.exports = {
 
                 const updatedInterests = [...existingList, ...newTags].join(', ');
 
-                await updateUser(userId, username, currentBio, updatedInterests);
+                await updateUser(userId, username, currentRole, updatedInterests);
                 await interaction.editReply(`✅ 프로필이 업데이트되었습니다! 추가됨: **${newTags.join(', ')}**`);
 
             } catch (error) {
@@ -103,7 +112,7 @@ module.exports = {
                     .setTitle(`${user.username || '사용자'}님의 프로필`)
                     .setColor(0x0099FF)
                     .addFields(
-                        { name: '자기소개', value: user.bio || '*자기소개 없음*' },
+                        { name: '역할', value: user.role || '*역할 없음*' },
                         { name: '관심사', value: user.interests || '*관심사 없음*' },
                         { name: '최근 분석', value: user.last_analyzed_at ? new Date(user.last_analyzed_at).toLocaleString('ko-KR') : '없음' }
                     )

@@ -28,11 +28,11 @@ export class AIService {
         }
     }
 
-    static async matchPeople(query: string, profiles: { id: string, bio: string, interests: string }[]): Promise<string[]> {
+    static async matchPeople(query: string, profiles: { id: string, role: string, interests: string }[]): Promise<string[]> {
         if (profiles.length === 0) return [];
 
         // Create a document for the AI to analyze
-        const profileText = profiles.map(p => `User ID: ${p.id}, Bio: ${p.bio || 'None'}, Interests: ${p.interests || 'None'}`).join('\n');
+        const profileText = profiles.map(p => `User ID: ${p.id}, Role: ${p.role || 'None'}, Interests: ${p.interests || 'None'}`).join('\n');
 
         const prompt = `
       You are a Matchmaker Bot. A user is looking for people with the following interest: "${query}".
@@ -40,7 +40,7 @@ export class AIService {
       Here is a list of users:
       ${profileText}
       
-      Return a JSON array of User IDs that best match the query based on their bio and interests.
+      Return a JSON array of User IDs that best match the query based on their role and interests.
       Return ONLY valid JSON.
       Example: ["123456789", "987654321"]
     `;
