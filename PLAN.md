@@ -3,12 +3,22 @@
 ## 1. Vision & Purpose
 To solve the "discovery" and "information overload" problems in a Discord server with 140+ members and 30+ channels. The bot acts as a **Concierge**, helping members find relevant people and catch up on missed conversations without reading every message.
 
-## 2. Core Features (MVP)
+## 2. Current Implementation Status
+-   [x] **Project Setup**: Node.js + TypeScript + Discord.js.
+-   [x] **AI Integration**: Google Gemini 1.5 Flash for summarization and matching.
+-   [x] **Database**: Migrated from SQLite to **Firestore**.
+    -   *Note*: Requires a composite index for `channel_logs` (channel_id + timestamp). Link provided in error logs if missing.
+-   [x] **Features**:
+    -   `/profile update`: Works.
+    -   `/match people`: Works (AI-driven).
+    -   `/match lounge`: Works (AI-driven).
+
+## 3. Core Features (MVP)
 
 ### A. User Profiling (`/profile`)
 -   **Goal**: meaningful identity beyond just a username.
 -   **Mechanism**: Users self-report "Bio" and "Interests".
--   **Storage**: Local SQLite database for fast retrieval and persistence.
+-   **Storage**: **Firebase Firestore** (Cloud NoSQL) for scalable, real-time persistence.
 
 ### B. Smart Matchmaking (`/match people`)
 -   **Goal**: Connect members with similar interests.
@@ -46,4 +56,5 @@ To solve the "discovery" and "information overload" problems in a Discord server
 
 ## 5. Deployment
 -   **Current**: Self-hosted (Personal Server).
--   **Scaling**: Can be migrated to a VPS (e.g., AWS EC2, DigitalOcean) easily since the database is a single file (`matchmaker.db`).
+-   **Config**: Requires `GOOGLE_APPLICATION_CREDENTIALS` for Firebase Admin access.
+-   **Scaling**: Serverless-ready. Can be deployed to any Node.js environment (e.g., Google Cloud Run, Railway) without worrying about local storage.

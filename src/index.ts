@@ -2,14 +2,11 @@ import { Client, GatewayIntentBits, Collection, Events } from 'discord.js';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
-import { initDB } from './db';
 import { handleMessageCreate } from './events/messageCreate';
 import { handleInteractionCreate } from './events/interactionCreate';
 
 dotenv.config();
 
-// Initialize DB
-initDB();
 
 const client = new Client({
     intents: [
