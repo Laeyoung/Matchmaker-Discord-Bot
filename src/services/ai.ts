@@ -97,4 +97,43 @@ export class AIService {
             return [];
         }
     }
+
+    static async matchSimilarUsers(targetUser: { role: string, interests: string }, candidates: { id: string, username: string, role: string, interests: string }[]): Promise<string[]> {
+        if (candidates.length === 0) return [];
+
+        const candidatesText = candidates.map(c =>
+            `ID: ${c.id}, Name: ${c.username}, Role: ${c.role || 'None'}, Interests: ${c.interests || 'None'}`
+        ).join('\n');
+
+        const prompt = `
+      You are a Matchmaker Bot.
+      
+      Target User Profile:
+      Role: ${targetUser.role || 'None'}
+      Interests: ${targetUser.interests || 'None'}
+      
+      Candidate Users:
+      ${candidatesText}
+      
+      Task:
+      1. Analyze the "Target User Profile" and "Candidate Users".
+      2. Find up to 3 candidates who have the most semantically similar or compatible interests/roles to the top 3.
+      3. Similarity should be based on context (e.g., "React" is close to "Frontend", "JavaScript").
+      4. Return a JSON array of the matched Candidate IDs.
+      
+      Return ONLY valid JSON.
+      Example: ["123", "456", "789"]
+    `;
+
+        try {
+            const response = await client.generate(prompt);
+            let text = response.text;
+            text = text.replace(/```json/g, '').replace(/```/g, '');
+            const matchedIds = JSON.parse(text);
+            return Array.isArray(matchedIds) ? matchedIds.map(String) : [];
+        } catch (error) {
+            console.error('Error calling Gemini API for similar user matching:', error);
+            return [];
+        }
+    }
 }

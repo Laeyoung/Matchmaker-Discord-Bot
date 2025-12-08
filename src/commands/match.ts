@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
-import { getAllUsers, getRecentLogs } from '../db';
+import { getAllUsers, getRecentLogs, getUser } from '../db';
 import { AIService } from '../services/ai';
 
 module.exports = {
@@ -16,6 +16,11 @@ module.exports = {
             subcommand
                 .setName('lounge')
                 .setDescription('현재 채널의 대화 요약을 확인합니다')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('auto')
+                .setDescription('나와 비슷한 관심사를 가진 사람들을 자동으로 찾습니다')
         ),
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'people') {
@@ -52,6 +57,48 @@ module.exports = {
             const summary = await AIService.summarizeChat(logTexts);
 
             await interaction.editReply(`**현재 분위기**: ${summary}`);
+        } else if (interaction.options.getSubcommand() === 'auto') {
+            await interaction.deferReply({ ephemeral: true });
+
+            const user = await getUser(interaction.user.id);
+            if (!user || (!user.interests && !user.role)) {
+                await interaction.editReply("프로필 정보가 부족해요! 먼저 `/profile update` 명령어로 본인을 소개해 주세요.");
+                return;
+            }
+
+            const allUsers = await getAllUsers();
+            const candidates = allUsers
+                .filter((u: any) => u.id !== interaction.user.id)
+                .map((u: any) => ({
+                    id: u.id,
+                    username: u.username || 'Unknown',
+                    role: u.role || '',
+                    interests: u.interests || ''
+                }));
+
+            if (candidates.length === 0) {
+                await interaction.editReply("매칭할 다른 유저가 아직 없어요 ㅠㅠ");
+                return;
+            }
+
+            const matchedIds = await AIService.matchSimilarUsers(
+                { role: user.role || '', interests: user.interests || '' },
+                candidates
+            );
+
+            if (matchedIds.length === 0) {
+                await interaction.editReply("비슷한 관심사를 가진 분을 찾지 못했어요.");
+                return;
+            }
+
+            const matchedProfiles = candidates.filter(c => matchedIds.includes(c.id));
+
+            const responseLines = matchedProfiles.map(p => {
+                const roleStr = p.role ? `(${p.role})` : '';
+                return `- **${p.username}** ${roleStr}\n  관심사: ${p.interests}`;
+            });
+
+            await interaction.editReply(`**${interaction.user.username}**님과 관심사가 비슷한 분들을 찾았습니다!\n\n${responseLines.join('\n\n')}`);
         }
     },
 };
