@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, TextChannel, Message, GuildTextBasedChannel, ChannelType } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, TextChannel, Message, GuildTextBasedChannel, ChannelType, MessageFlags } from 'discord.js';
 import { backfillLog } from '../db';
 import { ProfileService } from '../services/profile';
 
@@ -33,7 +33,7 @@ module.exports = {
         ),
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'backfill') {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             const days = interaction.options.getInteger('days') || 7;
             const channel = interaction.channel;
@@ -54,7 +54,7 @@ module.exports = {
             }
 
         } else if (interaction.options.getSubcommand() === 'run-auto-tag-all') {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             if (!interaction.guild) {
                 await interaction.editReply("이 명령어는 서버 내에서만 실행할 수 있습니다.");
