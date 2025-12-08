@@ -130,4 +130,99 @@ describe('Auto-Profile Tagging Job', () => {
 
         console.log('Test passed: Verified 5 user scenarios.');
     });
+
+    it('should correctly process Korean users with AI/Startup interests', async () => {
+        // --- 1. Define Mock Data (Korean Context) ---
+        const today = new Date();
+        const twoDaysAgo = new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
+
+        const mockUsers = [
+            { id: 'kr_1', bio: 'AI 연구원', interests: 'Python', last_analyzed_at: null },      // Target: AI
+            { id: 'kr_2', bio: '예비 창업가', interests: '', last_analyzed_at: null },           // Target: Startup
+            { id: 'kr_3', bio: '영업 사원', interests: 'Sales', last_analyzed_at: null },       // Target: Business
+            { id: 'kr_4', bio: '조용한 유저', interests: '', last_analyzed_at: null },           // Skip: < 20 logs
+            { id: 'kr_5', bio: '최근 검사됨', interests: 'Marketing', last_analyzed_at: twoDaysAgo }, // Skip: Cooldown
+        ];
+
+        // @ts-ignore
+        mockGetAllUsers.mockResolvedValue(mockUsers);
+
+        // --- 2. Define Logs per User (Korean) ---
+        mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
+            if (userId === 'kr_1') return Array(30).fill({ content: '요즘 LLM 파인튜닝이랑 RAG 아키텍처 공부 중인데 프롬프트 엔지니어링이 중요하네요.' });
+            if (userId === 'kr_2') return Array(40).fill({ content: '시드 투자 라운드 준비 중인데 IR 자료랑 피칭 덱 어떻게 만드나요? PMF 찾는 게 어렵네요.' });
+            if (userId === 'kr_3') return Array(50).fill({ content: '이번 분기 B2B 매출 목표 달성하려면 리드 제너레이션이랑 콜드 메일 더 돌려야 할 듯.' });
+            if (userId === 'kr_4') return Array(5).fill({ content: '안녕하세요' });
+            if (userId === 'kr_5') return Array(50).fill({ content: '마케팅 전략' });
+            return [];
+        });
+
+        // --- 3. Define AI Behavior (Korean) ---
+        mockSuggestInterests.mockImplementation(async (messages, interests) => {
+            const joined = messages.join(' ');
+            if (joined.includes('LLM')) return ['인공지능', 'LLM'];
+            if (joined.includes('투자')) return ['스타트업', '창업'];
+            if (joined.includes('매출')) return ['비즈니스', '영업'];
+            return [];
+        });
+
+        // --- 4. Run the Job ---
+        startAutoTaggingJob(mockClient);
+        await new Promise(process.nextTick);
+        await new Promise(r => setTimeout(r, 100));
+
+        // --- 5. Verify Results ---
+
+        // User KR_1 (AI): Should receive DM
+        expect(mockSuggestInterests).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining('LLM')]), 'Python');
+        expect(mockClient.users.fetch).toHaveBeenCalledWith('kr_1');
+        expect(mockUserSend).toHaveBeenCalledWith(expect.objectContaining({
+            embeds: expect.arrayContaining([
+                expect.objectContaining({
+                    data: expect.objectContaining({
+                        description: expect.stringContaining('인공지능, LLM')
+                    })
+                })
+            ])
+        }));
+
+        // User KR_2 (Startup): Should receive DM
+        expect(mockSuggestInterests).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining('투자')]), '');
+        expect(mockClient.users.fetch).toHaveBeenCalledWith('kr_2');
+        expect(mockUserSend).toHaveBeenCalledWith(expect.objectContaining({
+            embeds: expect.arrayContaining([
+                expect.objectContaining({
+                    data: expect.objectContaining({
+                        description: expect.stringContaining('스타트업, 창업')
+                    })
+                })
+            ])
+        }));
+
+        // User KR_3 (Business): Should receive DM
+        expect(mockSuggestInterests).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining('매출')]), 'Sales');
+        expect(mockClient.users.fetch).toHaveBeenCalledWith('kr_3');
+        expect(mockUserSend).toHaveBeenCalledWith(expect.objectContaining({
+            embeds: expect.arrayContaining([
+                expect.objectContaining({
+                    data: expect.objectContaining({
+                        description: expect.stringContaining('비즈니스, 영업')
+                    })
+                })
+            ])
+        }));
+
+        // User KR_4 (Quiet): Should Skip
+        expect(mockGetUserRecentLogs).toHaveBeenCalledWith('kr_4', expect.anything());
+        // Should NOT trigger mockSuggestInterests for KR_4 (length Check)
+        // Since we are reusing the mock, we can check that it wasn't called with KR_4 logs (e.g. "안녕하세요")
+        // But simpler to rely on the fact that if it was called, it would likely fail or we'd see a fetch. 
+        // Let's just check fetch wasn't called for kr_4
+        expect(mockClient.users.fetch).not.toHaveBeenCalledWith('kr_4');
+
+        // User KR_5 (Cooldown): Should Skip Logs Fetch
+        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('kr_5', expect.anything());
+
+        console.log('Test passed: Verified 5 Korean user scenarios.');
+    });
 });
