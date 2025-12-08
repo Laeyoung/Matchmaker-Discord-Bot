@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
     "dev": "nodemon --exec ts-node src/index.ts",
     "start": "ts-node src/index.ts",
     "deploy": "ts-node src/deploy-commands.ts"
@@ -17,11 +17,16 @@
     "@google/generative-ai": "^0.24.1",
     "discord.js": "^14.25.1",
     "dotenv": "^17.2.3",
-    "firebase-admin": "^13.6.0"
+    "firebase-admin": "^13.6.0",
+    "node-cron": "^4.2.1"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.10.1",
+    "@types/node-cron": "^3.0.11",
+    "jest": "^30.2.0",
     "nodemon": "^3.1.11",
+    "ts-jest": "^29.4.6",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }

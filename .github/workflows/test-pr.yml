@@ -1,0 +1,55 @@
+name: Test on PR
+
+on:
+  pull_request:
+    branches: [ "main", "develop" ]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run Tests
+      id: run-tests
+      # Run tests, capture output, and don't fail immediately (so we can comment)
+      run: |
+        npm test -- --no-color > test-output.txt 2>&1 || true
+        echo "TEST_EXIT_CODE=$?" >> $GITHUB_ENV
+
+    - name: Post Test Results
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const output = fs.readFileSync('test-output.txt', 'utf8');
+          const exitCode = parseInt(process.env.TEST_EXIT_CODE);
+          
+          const status = exitCode === 0 ? '✅ Tests Passed' : '❌ Tests Failed';
+          const body = `### ${status}\n\n<details>\n<summary>Click to see full test output</summary>\n\n\`\`\`\n${output}\n\`\`\`\n</details>`;
+          
+          await github.rest.issues.createComment({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+            body: body
+          });
+          
+          if (exitCode !== 0) {
+            core.setFailed('Tests failed');
+          }
