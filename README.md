@@ -52,6 +52,15 @@ Matchmaker Bot solves "information overload" in active Discord communities. It h
     -   Download your Firebase Admin SDK Service Account JSON.
     -   Place it in the root directory and name it `service-account.json` (or update the path in `.env`).
 
+### 5. Invite Bot to Server
+To add the bot to your Discord server, you need to generate an invite link:
+1.  Go to the [Discord Developer Portal](https://discord.com/developers/applications).
+2.  Select your application -> **OAuth2** -> **URL Generator**.
+3.  **Integration Type**: Select **Guild Install**.
+4.  **Scopes**: Select `bot` and `applications.commands`.
+5.  **Permissions**: Select `Administrator` (or minimal: `Read Messages`, `Send Messages`, `Embed Links`, `Message Content`).
+6.  Copy the generated URL and open it in your browser to invite the bot.
+
 ### Running the Bot
 
 1.  **Deploy Slash Commands** (Run this once or whenever you change commands)
