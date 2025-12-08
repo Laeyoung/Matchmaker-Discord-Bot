@@ -11,6 +11,22 @@ Matchmaker Bot solves "information overload" in active Discord communities. It h
 -   **👤 User Profiling**: Simple command to build your identity: `/profile update`.
 -   **☁️ Cloud Native**: Built on **Firebase Firestore** for real-time, serverless persistence.
 
+## 🤖 Available Commands
+
+### `/profile`
+Manage your user identity. The bot uses this information to match you with others.
+-   **`/profile update [bio] [interests]`**
+    -   `bio`: A short description of yourself.
+    -   `interests`: Comma-separated list of your interests (e.g., "React, Climbing, Sci-Fi").
+
+### `/match`
+AI-powered discovery tools.
+-   **`/match people [topic]`**
+    -   Finds other members interested in the given `topic` based on their profile bio and interests.
+    -   *Example*: `/match people query: "Looking for a co-founder"`
+-   **`/match lounge`**
+    -   Summarizes the last 50 messages in the current channel to help you understand the current conversation topic.
+
 ## 🛠️ Tech Stack
 
 -   **Runtime**: Node.js, TypeScript
