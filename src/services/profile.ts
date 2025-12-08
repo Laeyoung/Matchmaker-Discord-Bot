@@ -8,7 +8,7 @@ export interface AutoTagResult {
 }
 
 export class ProfileService {
-    static async autoTagUser(userId: string, username: string, manualTrigger: boolean = true): Promise<AutoTagResult> {
+    static async autoTagUser(userId: string, username: string, manualTrigger: boolean = true, days: number = 30): Promise<AutoTagResult> {
         try {
             // 1. Get current user data
             const user = await getUser(userId);
@@ -16,7 +16,7 @@ export class ProfileService {
             const currentInterests = user?.interests || '';
 
             // 2. Fetch recent logs
-            const logs = await getUserRecentLogs(userId, 100);
+            const logs = await getUserRecentLogs(userId, days);
 
             // Validation: Check message count
             // If manual trigger, we warn. If background/bulk, maybe we just skip silently or return "skipped"?

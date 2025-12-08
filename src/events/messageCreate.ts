@@ -15,7 +15,8 @@ export async function handleMessageCreate(message: Message) {
             message.channelId,
             message.author.id,
             message.author.username,
-            message.content
+            message.content,
+            message.id
         );
         // console.log(`Logged message from ${message.author.username} in ${message.channelId}`);
     } catch (error) {
