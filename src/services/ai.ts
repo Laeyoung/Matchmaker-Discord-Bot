@@ -10,6 +10,27 @@ const client = new GemBack({
     logLevel: 'error'
 });
 
+function isQuotaError(error: any): boolean {
+    if (error?.status === 429 || error?.toString().toLowerCase().includes('quota') || error?.toString().toLowerCase().includes('429')) return true;
+    if (error?.code === 'ALL_MODELS_FAILED' && Array.isArray(error.allAttempts)) {
+        return error.allAttempts.some((attempt: any) =>
+            attempt.statusCode === 429 ||
+            (attempt.error && (
+                attempt.error.toString().toLowerCase().includes('quota') ||
+                attempt.error.toString().toLowerCase().includes('429')
+            ))
+        );
+    }
+    return false;
+}
+
+export class QuotaExceededError extends Error {
+    constructor() {
+        super("Gemini API Quota Exceeded");
+        this.name = "QuotaExceededError";
+    }
+}
+
 export class AIService {
     static async summarizeChat(messages: string[]): Promise<string> {
         if (!messages || messages.length === 0) return 'No messages to summarize.';
@@ -25,8 +46,11 @@ export class AIService {
         try {
             const response = await client.generate(prompt);
             return response.text;
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error calling Gemini API for summarization:', error);
+            if (isQuotaError(error)) {
+                throw new QuotaExceededError();
+            }
             return '요약을 생성하는데 실패했습니다.';
         }
     }
@@ -55,8 +79,11 @@ export class AIService {
             text = text.replace(/```json/g, '').replace(/```/g, '');
             const userIds = JSON.parse(text);
             return Array.isArray(userIds) ? userIds : [];
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error calling Gemini API for matching:', error);
+            if (isQuotaError(error)) {
+                throw new QuotaExceededError();
+            }
             return [];
         }
     }
@@ -92,8 +119,11 @@ export class AIService {
             text = text.replace(/```json/g, '').replace(/```/g, '');
             const interests = JSON.parse(text);
             return Array.isArray(interests) ? interests : [];
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error calling Gemini API for interest suggestion:', error);
+            if (isQuotaError(error)) {
+                throw new QuotaExceededError();
+            }
             return [];
         }
     }
@@ -131,8 +161,11 @@ export class AIService {
             text = text.replace(/```json/g, '').replace(/```/g, '');
             const matchedIds = JSON.parse(text);
             return Array.isArray(matchedIds) ? matchedIds.map(String) : [];
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error calling Gemini API for similar user matching:', error);
+            if (isQuotaError(error)) {
+                throw new QuotaExceededError();
+            }
             return [];
         }
     }

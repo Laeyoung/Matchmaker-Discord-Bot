@@ -81,24 +81,33 @@ module.exports = {
                 return;
             }
 
-            const matchedIds = await AIService.matchSimilarUsers(
-                { role: user.role || '', interests: user.interests || '' },
-                candidates
-            );
+            try {
+                const matchedIds = await AIService.matchSimilarUsers(
+                    { role: user.role || '', interests: user.interests || '' },
+                    candidates
+                );
 
-            if (matchedIds.length === 0) {
-                await interaction.editReply("비슷한 관심사를 가진 분을 찾지 못했어요.");
-                return;
+                if (matchedIds.length === 0) {
+                    await interaction.editReply("비슷한 관심사를 가진 분을 찾지 못했어요.");
+                    return;
+                }
+
+                const matchedProfiles = candidates.filter(c => matchedIds.includes(c.id));
+
+                const responseLines = matchedProfiles.map(p => {
+                    const roleStr = p.role ? `(${p.role})` : '';
+                    return `- **${p.username}** ${roleStr}\n  관심사: ${p.interests}`;
+                });
+
+                await interaction.editReply(`**${interaction.user.username}**님과 관심사가 비슷한 분들을 찾았습니다!\n\n${responseLines.join('\n\n')}`);
+            } catch (error: any) {
+                if (error.name === 'QuotaExceededError') {
+                    await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
+                } else {
+                    console.error(error);
+                    await interaction.editReply("매칭 중 오류가 발생했습니다.");
+                }
             }
-
-            const matchedProfiles = candidates.filter(c => matchedIds.includes(c.id));
-
-            const responseLines = matchedProfiles.map(p => {
-                const roleStr = p.role ? `(${p.role})` : '';
-                return `- **${p.username}** ${roleStr}\n  관심사: ${p.interests}`;
-            });
-
-            await interaction.editReply(`**${interaction.user.username}**님과 관심사가 비슷한 분들을 찾았습니다!\n\n${responseLines.join('\n\n')}`);
         }
     },
 };
