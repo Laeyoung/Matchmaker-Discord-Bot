@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import { updateUser, getUser, getUserRecentLogs } from '../db';
 import { AIService } from '../services/ai';
 
@@ -17,6 +17,11 @@ module.exports = {
             subcommand
                 .setName('auto-tag')
                 .setDescription('Analyze your recent messages and auto-update your interests using AI')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('view')
+                .setDescription('View your current profile')
         ),
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'update') {
@@ -79,6 +84,36 @@ module.exports = {
             } catch (error) {
                 console.error("Error in auto-tag:", error);
                 await interaction.editReply("Something went wrong while analyzing your profile.");
+            }
+        } else if (interaction.options.getSubcommand() === 'view') {
+            await interaction.deferReply({ ephemeral: true });
+            const userId = interaction.user.id;
+
+            try {
+                const user = await getUser(userId);
+
+                if (!user) {
+                    await interaction.editReply({
+                        content: "You don't have a profile yet. Use `/profile update` to create one!",
+                    });
+                    return;
+                }
+
+                const embed = new EmbedBuilder()
+                    .setTitle(`${user.username || 'User'}'s Profile`)
+                    .setColor(0x0099FF)
+                    .addFields(
+                        { name: 'Bio', value: user.bio || '*No bio set*' },
+                        { name: 'Interests', value: user.interests || '*No interests set*' },
+                        { name: 'Last Analyzed', value: user.last_analyzed_at ? new Date(user.last_analyzed_at).toLocaleString() : 'Never' }
+                    )
+                    .setTimestamp();
+
+                await interaction.editReply({ embeds: [embed] });
+
+            } catch (error) {
+                console.error("Error in profile view:", error);
+                await interaction.editReply("Failed to load profile.");
             }
         }
     },
