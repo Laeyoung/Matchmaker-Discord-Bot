@@ -72,6 +72,7 @@ describe('Auto-Profile Tagging Job', () => {
                 for (let i = 0; i < count; i++) {
                     results.push({
                         id: `msg_${i}`,
+                        guild_id: 'mock_guild',
                         channel_id: 'general',
                         user_id: userId,
                         user_name: 'test_user',
@@ -186,6 +187,7 @@ describe('Auto-Profile Tagging Job', () => {
                 for (let i = 0; i < count; i++) {
                     results.push({
                         id: `msg_${i}`,
+                        guild_id: 'mock_guild_kr',
                         channel_id: 'general',
                         user_id: userId,
                         user_name: 'test_user_kr',

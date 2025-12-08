@@ -26,6 +26,14 @@ AI-powered discovery tools.
     -   *Example*: `/match people query: "Looking for a co-founder"`
 -   **`/match lounge`**
     -   Summarizes the last 50 messages in the current channel to help you understand the current conversation topic.
+    -   Summarizes the last 50 messages in the current channel to help you understand the current conversation topic.
+
+### `/admin`
+Administrative tools for server management.
+-   **`/admin backfill [days]`**
+    -   Imports recent chat history (default 7 days) from the current channel into the database. Timestamps are preserved.
+-   **`/admin run-auto-tag-all`**
+    -   Triggers the auto-tagging process for **all users** in the server. Useful for initializing profiles after a backfill.
 
 ## 🛠️ Tech Stack
 
@@ -41,6 +49,14 @@ AI-powered discovery tools.
 -   A Discord Bot Token ([Discord Developer Portal](https://discord.com/developers/applications))
 -   A Google Gemini API Key ([Google AI Studio](https://aistudio.google.com/))
 -   A Firebase Project & Service Account JSON
+
+### Privileged Gateway Intents
+For this bot to function correctly (fetching members, reading messages), you **MUST** enable the following intents in the [Discord Developer Portal](https://discord.com/developers/applications):
+1.  Go to your Application → **Bot** tab.
+2.  Scroll down to **Privileged Gateway Intents**.
+3.  Enable **Server Members Intent**.
+4.  Enable **Message Content Intent**.
+5.  Click **Save Changes**.
 
 ### Installation
 
