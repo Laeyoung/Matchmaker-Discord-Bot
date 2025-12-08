@@ -1,0 +1,94 @@
+# Matchmaker Discord Bot
+
+**Your AI-Powered Community Concierge**
+
+Matchmaker Bot solves "information overload" in active Discord communities. It helps members discover relevant people and catch up on conversations without reading every single message.
+
+## ✨ Features
+
+-   **🧠 AI-Powered Matchmaking**: Uses **Google Gemini** to semantically match users based on interests, not just keywords. (e.g., "looking for a frontend dev" matches "React enthusiast").
+-   **💬 Smart Summarization**: Instantly summarizes the last 50 messages in a channel to give you the "current vibe" using `/match lounge`.
+-   **👤 User Profiling**: Simple command to build your identity: `/profile update`.
+-   **☁️ Cloud Native**: Built on **Firebase Firestore** for real-time, serverless persistence.
+
+## 🛠️ Tech Stack
+
+-   **Runtime**: Node.js, TypeScript
+-   **Framework**: [discord.js](https://discord.js.org/) (v14)
+-   **AI**: [Google Gemini API](https://ai.google.dev/) (`gemini-2.5-flash`)
+-   **Database**: [Firebase Firestore](https://firebase.google.com/docs/firestore) (`firebase-admin`)
+
+## 🚀 Getting Started
+
+### Prerequisites
+-   Node.js (v18+)
+-   A Discord Bot Token ([Discord Developer Portal](https://discord.com/developers/applications))
+-   A Google Gemini API Key ([Google AI Studio](https://aistudio.google.com/))
+-   A Firebase Project & Service Account JSON
+
+### Installation
+
+1.  **Clone the repository**
+    ```bash
+    git clone https://github.com/yourusername/matchmaker-bot.git
+    cd matchmaker-bot
+    ```
+
+2.  **Install dependencies**
+    ```bash
+    npm install
+    ```
+
+3.  **Configure Environment**
+    Create a `.env` file based on `.env.example`:
+    ```env
+    DISCORD_TOKEN=your_discord_token
+    CLIENT_ID=your_client_id
+    GEMINI_API_KEY=your_gemini_key
+    GOOGLE_APPLICATION_CREDENTIALS=./service-account.json
+    ```
+
+4.  **Setup Firebase Credentials**
+    -   Download your Firebase Admin SDK Service Account JSON.
+    -   Place it in the root directory and name it `service-account.json` (or update the path in `.env`).
+
+### Running the Bot
+
+1.  **Deploy Slash Commands** (Run this once or whenever you change commands)
+    ```bash
+    npm run deploy
+    ```
+
+2.  **Start Development Server**
+    ```bash
+    npm run dev
+    ```
+
+3.  **Production Build**
+    ```bash
+    npm run build
+    npm start
+    ```
+
+## 🧪 Testing
+
+We have included verification scripts to ensure your API keys and Database connections are working:
+
+-   **Verify AI (Gemini)**: `npx ts-node test/verify-ai.ts`
+-   **Verify DB (Firestore)**: `npx ts-node test/verify-db.ts`
+
+## 📂 Project Structure
+
+```
+├── src/
+│   ├── commands/       # Slash command definitions (/profile, /match)
+│   ├── events/         # Discord event handlers (messageCreate, interactionCreate)
+│   ├── services/       # External services (Gemini AI)
+│   ├── db/             # Database adapter (Firestore)
+│   └── index.ts        # Entry point
+├── test/               # Verification scripts
+└── PLAN.md             # Project Roadmap & Architecture
+```
+
+## 📄 License
+MIT

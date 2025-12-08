@@ -6,7 +6,7 @@ All notable changes to the Matchmaker Discord Bot project will be documented in 
 
 ### Added
 -   **Core Infrastructure**: Initialized Node.js project with TypeScript and `discord.js` v14.
--   **AI Service**: Integrated Google Gemini 1.5 Flash (`@google/generative-ai`) for:
+-   **AI Service**: Integrated Google Gemini 2.5 Flash (`@google/generative-ai`) for:
     -   Semantic user matching.
     -   Chat log summarization.
 -   **Slash Commands**:
