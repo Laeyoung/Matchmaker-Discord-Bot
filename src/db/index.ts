@@ -89,6 +89,17 @@ export async function logMessage(guildId: string, channelId: string, userId: str
     });
 }
 
+export async function backfillLog(guildId: string, channelId: string, userId: string, userName: string, content: string, timestamp: Date) {
+    await db.collection('channel_logs').add({
+        guild_id: guildId,
+        channel_id: channelId,
+        user_id: userId,
+        user_name: userName,
+        content: content,
+        timestamp: admin.firestore.Timestamp.fromDate(timestamp)
+    });
+}
+
 export async function getRecentLogs(channelId: string, limit: number = 50): Promise<ChannelLog[]> {
     const snapshot = await db.collection('channel_logs')
         .where('channel_id', '==', channelId)
