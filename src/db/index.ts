@@ -78,8 +78,9 @@ export async function updateChannel(id: string, guildId: string, name: string) {
 }
 
 // Logging Operations
-export async function logMessage(guildId: string, channelId: string, userId: string, userName: string, content: string) {
-    await db.collection('channel_logs').add({
+// Logging Operations
+export async function logMessage(guildId: string, channelId: string, userId: string, userName: string, content: string, messageId: string) {
+    await db.collection('channel_logs').doc(messageId).set({
         guild_id: guildId,
         channel_id: channelId,
         user_id: userId,
@@ -89,8 +90,8 @@ export async function logMessage(guildId: string, channelId: string, userId: str
     });
 }
 
-export async function backfillLog(guildId: string, channelId: string, userId: string, userName: string, content: string, timestamp: Date) {
-    await db.collection('channel_logs').add({
+export async function backfillLog(guildId: string, channelId: string, userId: string, userName: string, content: string, timestamp: Date, messageId: string) {
+    await db.collection('channel_logs').doc(messageId).set({
         guild_id: guildId,
         channel_id: channelId,
         user_id: userId,
@@ -123,11 +124,14 @@ export async function getRecentLogs(channelId: string, limit: number = 50): Prom
     }).reverse();
 }
 
-export async function getUserRecentLogs(userId: string, limit: number = 100): Promise<ChannelLog[]> {
+export async function getUserRecentLogs(userId: string, days: number = 30): Promise<ChannelLog[]> {
+    const since = new Date();
+    since.setDate(since.getDate() - days);
+
     const snapshot = await db.collection('channel_logs')
         .where('user_id', '==', userId)
+        .where('timestamp', '>=', admin.firestore.Timestamp.fromDate(since))
         .orderBy('timestamp', 'desc')
-        .limit(limit)
         .get();
 
     return snapshot.docs.map(doc => {
