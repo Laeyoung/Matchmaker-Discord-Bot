@@ -72,8 +72,14 @@ export class AIService {
       User Messages:
       ${messages.join('\n')}
       
-      If you find worthy new interests, return them as a JSON array of strings in Korean (Hangul).
-      If there are no new strong signals, return an empty JSON array [].
+      Guidelines:
+      1. Be specific. Broad categories like "Music", "Games", "Sports" are NOT useful.
+         - BAD: "Music", "Girl Group"
+         - GOOD: "City Pop", "Yoasobi", "Aespa", "League of Legends"
+      2. Prioritize topics mentioned frequently or with strong positive sentiment.
+      3. Return a JSON array of strings in Korean (Hangul).
+      4. If there are no new strong signals, return an empty JSON array [].
+      
       Return ONLY valid JSON.
       Example: ["등산", "영화 감상"]
     `;
