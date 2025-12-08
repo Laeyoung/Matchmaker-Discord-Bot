@@ -58,4 +58,36 @@ export class AIService {
             return [];
         }
     }
+
+    static async suggestInterests(messages: string[], currentInterests: string): Promise<string[]> {
+        if (!messages || messages.length === 0) return [];
+
+        const prompt = `
+      You are a helpful community manager. 
+      Analyze the following messages sent by a user and their current interests.
+      Identify if there are any NEW topics or specific technologies they talk about frequently or passionately that are NOT currently in their interests.
+      
+      Current Interests: ${currentInterests}
+      
+      User Messages:
+      ${messages.join('\n')}
+      
+      If you find worthy new interests, return them as a JSON array of strings.
+      If there are no new strong signals, return an empty JSON array [].
+      Return ONLY valid JSON.
+      Example: ["Rust", "Hiking"]
+    `;
+
+        try {
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            let text = response.text();
+            text = text.replace(/```json/g, '').replace(/```/g, '');
+            const interests = JSON.parse(text);
+            return Array.isArray(interests) ? interests : [];
+        } catch (error) {
+            console.error('Error calling Gemini API for interest suggestion:', error);
+            return [];
+        }
+    }
 }

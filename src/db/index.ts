@@ -24,6 +24,7 @@ export interface User {
     id: string;
     bio: string | null;
     interests: string | null;
+    last_analyzed_at?: string | null;
 }
 
 export interface ChannelLog {
@@ -43,7 +44,8 @@ export async function getUser(id: string): Promise<User | undefined> {
     return {
         id: doc.id,
         bio: data?.bio || null,
-        interests: data?.interests || null
+        interests: data?.interests || null,
+        last_analyzed_at: data?.last_analyzed_at?.toDate().toISOString() || null
     };
 }
 
@@ -53,6 +55,12 @@ export async function updateUser(id: string, bio: string, interests: string) {
         bio,
         interests,
         updated_at: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+}
+
+export async function updateUserLastAnalyzed(id: string) {
+    await db.collection('users').doc(id).set({
+        last_analyzed_at: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 }
 
@@ -97,6 +105,27 @@ export async function getRecentLogs(channelId: string, limit: number = 50): Prom
     }).reverse();
 }
 
+export async function getUserRecentLogs(userId: string, limit: number = 100): Promise<ChannelLog[]> {
+    const snapshot = await db.collection('channel_logs')
+        .where('user_id', '==', userId)
+        .orderBy('timestamp', 'desc')
+        .limit(limit)
+        .get();
+
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        const ts = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toISOString() : new Date().toISOString();
+        return {
+            id: doc.id,
+            channel_id: data.channel_id,
+            user_id: data.user_id,
+            user_name: data.user_name,
+            content: data.content,
+            timestamp: ts
+        };
+    }).reverse();
+}
+
 export async function getAllUsers(): Promise<User[]> {
     const snapshot = await db.collection('users').get();
     return snapshot.docs.map(doc => {
@@ -104,7 +133,8 @@ export async function getAllUsers(): Promise<User[]> {
         return {
             id: doc.id,
             bio: data.bio || null,
-            interests: data.interests || null
+            interests: data.interests || null,
+            last_analyzed_at: data.last_analyzed_at?.toDate().toISOString() || null
         };
     });
 }

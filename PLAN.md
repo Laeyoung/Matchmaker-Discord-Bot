@@ -51,7 +51,7 @@ To solve the "discovery" and "information overload" problems in a Discord server
 -   [ ] **Daily Digest System**
     -   *Tech*: `node-cron` (or Cloud Scheduler if serverless).
     -   *Logic*: Every morning, fetch the top 3 active channels' logs, use Gemini to summarize them ("Yesterday in #dev: Debate on Rust vs C++"), and DM subscribed users.
--   [ ] **Auto-Profile Tagging**
+-   [x] **Auto-Profile Tagging**
     -   *Logic*: A background job that analyzes a user's last 100 messages.
     -   *Action*: If they mention "Next.js" 10+ times, the bot DMs them: "You talk about Next.js a lot. Add it to your interests?"
 

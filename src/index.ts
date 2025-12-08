@@ -38,8 +38,13 @@ if (fs.existsSync(commandsPath)) {
     }
 }
 
+import { startAutoTaggingJob } from './jobs/auto_tagging';
+
 client.once(Events.ClientReady, c => {
     console.log(`Ready! Logged in as ${c.user.tag}`);
+
+    // Start Background Jobs
+    startAutoTaggingJob(client);
 });
 
 client.on(Events.MessageCreate, handleMessageCreate);
