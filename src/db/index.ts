@@ -1,0 +1,112 @@
+import * as admin from 'firebase-admin';
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config();
+
+// Initialize Firebase Admin
+if (!admin.apps.length) {
+    try {
+        admin.initializeApp({
+            credential: admin.credential.applicationDefault()
+            // This looks for GOOGLE_APPLICATION_CREDENTIALS env var
+        });
+        console.log('Firebase Admin Initialized');
+    } catch (error) {
+        console.error('Error initializing Firebase Admin:', error);
+    }
+}
+
+const db = admin.firestore();
+
+// Interfaces
+export interface User {
+    id: string;
+    bio: string | null;
+    interests: string | null;
+}
+
+export interface ChannelLog {
+    id: string; // Firestore IDs are strings
+    channel_id: string;
+    user_id: string;
+    user_name: string;
+    content: string;
+    timestamp: string; // ISO string
+}
+
+// User Operations
+export async function getUser(id: string): Promise<User | undefined> {
+    const doc = await db.collection('users').doc(id).get();
+    if (!doc.exists) return undefined;
+    const data = doc.data();
+    return {
+        id: doc.id,
+        bio: data?.bio || null,
+        interests: data?.interests || null
+    };
+}
+
+// NOTE: Changed to async, callers must await!
+export async function updateUser(id: string, bio: string, interests: string) {
+    await db.collection('users').doc(id).set({
+        bio,
+        interests,
+        updated_at: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+}
+
+// Channel Operations
+export async function updateChannel(id: string, name: string) {
+    await db.collection('channels').doc(id).set({
+        name,
+        last_scanned_at: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+}
+
+// Logging Operations
+export async function logMessage(channelId: string, userId: string, userName: string, content: string) {
+    await db.collection('channel_logs').add({
+        channel_id: channelId,
+        user_id: userId,
+        user_name: userName,
+        content: content,
+        timestamp: admin.firestore.FieldValue.serverTimestamp()
+    });
+}
+
+export async function getRecentLogs(channelId: string, limit: number = 50): Promise<ChannelLog[]> {
+    const snapshot = await db.collection('channel_logs')
+        .where('channel_id', '==', channelId)
+        .orderBy('timestamp', 'desc')
+        .limit(limit)
+        .get();
+
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        // handling Firestore timestamp to ISO string
+        const ts = data.timestamp && data.timestamp.toDate ? data.timestamp.toDate().toISOString() : new Date().toISOString();
+        return {
+            id: doc.id,
+            channel_id: data.channel_id,
+            user_id: data.user_id,
+            user_name: data.user_name,
+            content: data.content,
+            timestamp: ts
+        };
+    }).reverse();
+}
+
+export async function getAllUsers(): Promise<User[]> {
+    const snapshot = await db.collection('users').get();
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            bio: data.bio || null,
+            interests: data.interests || null
+        };
+    });
+}
+
+export default db;

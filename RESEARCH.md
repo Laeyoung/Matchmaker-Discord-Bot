@@ -32,9 +32,9 @@ The bot acts as a concierge that knows everyone's interests and what is currentl
 *   **Library**: `discord.js` (v14) - utilizing Slash Commands for modern UX.
 
 ### Data Storage Strategy
-Given the scale (~140 users, ~30 channels), a heavy database server (Postgres/MySQL) is overkill, but a raw JSON file is fragile.
-*   **Recommendation**: **SQLite** (using `better-sqlite3` or `Prisma`).
-*   **Why**: standard SQL querying power, single-file portability, zero networking overhead, handles this scale effortlessly.
+Given the scale (~140 users, ~30 channels), and the desire for cloud persistence:
+*   **Recommendation**: **Firebase Firestore**.
+*   **Why**: Real-time updates, serverless scaling, easy integration with Google ecosystem (Gemini), and no server management.
 
 ### AI / NLP Integration
 To truly solve "information overload," keyword matching is often too rigid.

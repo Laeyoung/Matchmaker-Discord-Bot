@@ -1,0 +1,61 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import dotenv from 'dotenv';
+dotenv.config();
+
+const apiKey = process.env.GEMINI_API_KEY;
+const genAI = new GoogleGenerativeAI(apiKey || '');
+const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+export class AIService {
+    static async summarizeChat(messages: string[]): Promise<string> {
+        if (!messages || messages.length === 0) return 'No messages to summarize.';
+
+        const prompt = `
+      You are a helpful assistant for a Discord server.
+      Summarize the following conversation logs into a single concise sentence that captures the main topic or debate.
+      
+      Logs:
+      ${messages.join('\n')}
+    `;
+
+        try {
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            return response.text();
+        } catch (error) {
+            console.error('Error calling Gemini API for summarization:', error);
+            return 'Failed to generate summary.';
+        }
+    }
+
+    static async matchPeople(query: string, profiles: { id: string, bio: string, interests: string }[]): Promise<string[]> {
+        if (profiles.length === 0) return [];
+
+        // Create a document for the AI to analyze
+        const profileText = profiles.map(p => `User ID: ${p.id}, Bio: ${p.bio || 'None'}, Interests: ${p.interests || 'None'}`).join('\n');
+
+        const prompt = `
+      You are a Matchmaker Bot. A user is looking for people with the following interest: "${query}".
+      
+      Here is a list of users:
+      ${profileText}
+      
+      Return a JSON array of User IDs that best match the query based on their bio and interests.
+      Return ONLY valid JSON.
+      Example: ["123456789", "987654321"]
+    `;
+
+        try {
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            let text = response.text();
+            // Cleanup markdown if present
+            text = text.replace(/```json/g, '').replace(/```/g, '');
+            const userIds = JSON.parse(text);
+            return Array.isArray(userIds) ? userIds : [];
+        } catch (error) {
+            console.error('Error calling Gemini API for matching:', error);
+            return [];
+        }
+    }
+}

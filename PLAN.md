@@ -25,8 +25,8 @@ To solve the "discovery" and "information overload" problems in a Discord server
 ### Stack
 -   **Runtime**: Node.js & TypeScript
 -   **Framework**: `discord.js` (v14)
--   **Database**: `better-sqlite3`
-    -   *Decision*: Chosen for zero-latency, reliable synchronous I/O, and simplicity (no external server required).
+-   **Database**: `Firebase Firestore`
+    -   *Decision*: Cloud-native, scalable, and easy to manage without a dedicated database server.
 -   **AI Engine**: Google Gemini API (`gemini-1.5-flash`)
     -   *Decision*: High speed and low latency, ideal for real-time chat bots.
 
