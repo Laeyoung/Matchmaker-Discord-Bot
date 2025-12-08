@@ -5,23 +5,23 @@ import { AIService } from '../services/ai';
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('profile')
-        .setDescription('Manage your profile')
+        .setDescription('프로필을 관리합니다')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('update')
-                .setDescription('Update your bio and interests')
-                .addStringOption(option => option.setName('bio').setDescription('A short bio about yourself').setRequired(true))
-                .addStringOption(option => option.setName('interests').setDescription('Comma separated interests (e.g. AI, Gaming, Hiking)').setRequired(true))
+                .setDescription('자기소개와 관심사를 업데이트합니다')
+                .addStringOption(option => option.setName('bio').setDescription('자신에 대한 짧은 소개').setRequired(true))
+                .addStringOption(option => option.setName('interests').setDescription('관심사 (쉼표로 구분, 예: AI, 게임, 등산)').setRequired(true))
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('auto-tag')
-                .setDescription('Analyze your recent messages and auto-update your interests using AI')
+                .setDescription('최근 메시지를 분석하여 관심사를 자동으로 업데이트합니다 (AI 사용)')
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('view')
-                .setDescription('View your current profile')
+                .setDescription('현재 프로필을 확인합니다')
         ),
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'update') {
@@ -32,10 +32,10 @@ module.exports = {
 
             try {
                 await updateUser(userId, username, bio, interests);
-                await interaction.reply({ content: 'Profile updated successfully!', ephemeral: true });
+                await interaction.reply({ content: '프로필이 성공적으로 업데이트되었습니다!', ephemeral: true });
             } catch (error) {
                 console.error(error);
-                await interaction.reply({ content: 'Failed to update profile.', ephemeral: true });
+                await interaction.reply({ content: '프로필 업데이트에 실패했습니다.', ephemeral: true });
             }
         } else if (interaction.options.getSubcommand() === 'auto-tag') {
             await interaction.deferReply({ ephemeral: true });
@@ -51,7 +51,7 @@ module.exports = {
                 // 2. Fetch recent logs
                 const logs = await getUserRecentLogs(userId, 100);
                 if (logs.length < 5) { // Lower threshold for manual trigger than background job
-                    await interaction.editReply("You haven't sent enough messages recently for me to analyze. Chat a bit more!");
+                    await interaction.editReply("분석할 최근 메시지가 충분하지 않습니다. 대화를 좀 더 나눠보세요!");
                     return;
                 }
 
@@ -61,7 +61,7 @@ module.exports = {
                 const suggestions = await AIService.suggestInterests(messages, currentInterests);
 
                 if (suggestions.length === 0) {
-                    await interaction.editReply("I analyzed your recent messages but didn't find any strong new signals for new interests right now.");
+                    await interaction.editReply("최근 메시지를 분석했지만 새로운 관심사를 찾지 못했습니다.");
                     return;
                 }
 
@@ -72,18 +72,18 @@ module.exports = {
                 const newTags = suggestions.filter(s => !existingList.includes(s));
 
                 if (newTags.length === 0) {
-                    await interaction.editReply("I found some topics, but you already have them in your interests!");
+                    await interaction.editReply("관심사 주제를 찾았지만, 이미 프로필에 등록되어 있습니다!");
                     return;
                 }
 
                 const updatedInterests = [...existingList, ...newTags].join(', ');
 
                 await updateUser(userId, username, currentBio, updatedInterests);
-                await interaction.editReply(`✅ I've updated your profile! Added: **${newTags.join(', ')}**`);
+                await interaction.editReply(`✅ 프로필이 업데이트되었습니다! 추가됨: **${newTags.join(', ')}**`);
 
             } catch (error) {
                 console.error("Error in auto-tag:", error);
-                await interaction.editReply("Something went wrong while analyzing your profile.");
+                await interaction.editReply("프로필을 분석하는 동안 문제가 발생했습니다.");
             }
         } else if (interaction.options.getSubcommand() === 'view') {
             await interaction.deferReply({ ephemeral: true });
@@ -94,18 +94,18 @@ module.exports = {
 
                 if (!user) {
                     await interaction.editReply({
-                        content: "You don't have a profile yet. Use `/profile update` to create one!",
+                        content: "아직 프로필이 없습니다. `/profile update` 명령어로 프로필을 생성해보세요!",
                     });
                     return;
                 }
 
                 const embed = new EmbedBuilder()
-                    .setTitle(`${user.username || 'User'}'s Profile`)
+                    .setTitle(`${user.username || '사용자'}님의 프로필`)
                     .setColor(0x0099FF)
                     .addFields(
-                        { name: 'Bio', value: user.bio || '*No bio set*' },
-                        { name: 'Interests', value: user.interests || '*No interests set*' },
-                        { name: 'Last Analyzed', value: user.last_analyzed_at ? new Date(user.last_analyzed_at).toLocaleString() : 'Never' }
+                        { name: '자기소개', value: user.bio || '*자기소개 없음*' },
+                        { name: '관심사', value: user.interests || '*관심사 없음*' },
+                        { name: '최근 분석', value: user.last_analyzed_at ? new Date(user.last_analyzed_at).toLocaleString('ko-KR') : '없음' }
                     )
                     .setTimestamp();
 
@@ -113,7 +113,7 @@ module.exports = {
 
             } catch (error) {
                 console.error("Error in profile view:", error);
-                await interaction.editReply("Failed to load profile.");
+                await interaction.editReply("프로필을 불러오는데 실패했습니다.");
             }
         }
     },

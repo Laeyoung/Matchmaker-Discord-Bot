@@ -12,7 +12,7 @@ export class AIService {
 
         const prompt = `
       You are a helpful assistant for a Discord server.
-      Summarize the following conversation logs into a single concise sentence that captures the main topic or debate.
+      Summarize the following conversation logs into a single concise sentence in Korean that captures the main topic or debate.
       
       Logs:
       ${messages.join('\n')}
@@ -24,7 +24,7 @@ export class AIService {
             return response.text();
         } catch (error) {
             console.error('Error calling Gemini API for summarization:', error);
-            return 'Failed to generate summary.';
+            return '요약을 생성하는데 실패했습니다.';
         }
     }
 
@@ -72,10 +72,10 @@ export class AIService {
       User Messages:
       ${messages.join('\n')}
       
-      If you find worthy new interests, return them as a JSON array of strings.
+      If you find worthy new interests, return them as a JSON array of strings in Korean (Hangul).
       If there are no new strong signals, return an empty JSON array [].
       Return ONLY valid JSON.
-      Example: ["Rust", "Hiking"]
+      Example: ["등산", "영화 감상"]
     `;
 
         try {
