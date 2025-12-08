@@ -135,6 +135,9 @@ module.exports = {
                             skippedCount++;
                         }
 
+                        // Console log for detailed tracking
+                        console.log(`[AutoTag] Processed: ${member.user.username} (${id}) | Success: ${result.success}`);
+
                     } catch (err) {
                         console.error(`Failed to auto-tag user ${id}:`, err);
                     }

@@ -42,6 +42,14 @@ AI-powered discovery tools.
 -   A Google Gemini API Key ([Google AI Studio](https://aistudio.google.com/))
 -   A Firebase Project & Service Account JSON
 
+### Privileged Gateway Intents
+For this bot to function correctly (fetching members, reading messages), you **MUST** enable the following intents in the [Discord Developer Portal](https://discord.com/developers/applications):
+1.  Go to your Application → **Bot** tab.
+2.  Scroll down to **Privileged Gateway Intents**.
+3.  Enable **Server Members Intent**.
+4.  Enable **Message Content Intent**.
+5.  Click **Save Changes**.
+
 ### Installation
 
 1.  **Clone the repository**
