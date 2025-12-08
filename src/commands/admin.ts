@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, TextChannel, Message } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, TextChannel, Message, GuildTextBasedChannel, ChannelType } from 'discord.js';
 import { backfillLog } from '../db';
 import { ProfileService } from '../services/profile';
 
@@ -25,7 +25,7 @@ module.exports = {
                 .setDescription('서버의 모든 유저에 대해 자동 태그 작업을 실행합니다 (오래 걸릴 수 있음)')
                 .addIntegerOption(option =>
                     option.setName('days')
-                        .setDescription('분석할 기간 (일 단위, 기본값 30, 최대 365)')
+                        .setDescription('분석할 기간 (일 단위, 기본값 7, 최대 365)')
                         .setMinValue(1)
                         .setMaxValue(365)
                         .setRequired(false)
@@ -38,14 +38,15 @@ module.exports = {
             const days = interaction.options.getInteger('days') || 7;
             const channel = interaction.channel;
 
-            if (!channel || !(channel instanceof TextChannel)) {
-                await interaction.editReply("텍스트 채널에서만 사용할 수 있습니다.");
+            if (!channel || !channel.isTextBased() || channel.isDMBased()) {
+                await interaction.editReply("텍스트 기반 채널에서만 사용할 수 있습니다.");
                 return;
             }
 
             try {
                 await interaction.editReply(`최근 ${days}일간의 대화를 가져오는 중입니다...`);
-                const count = await backfillChannel(channel, days);
+                // Safe to cast because we checked isTextBased and !isDMBased
+                const count = await backfillChannel(channel as GuildTextBasedChannel, days);
                 await interaction.editReply(`✅ 완료! 최근 ${days}일간의 메시지 ${count}개를 저장했습니다.`);
             } catch (error) {
                 console.error("Error in backfill:", error);
@@ -61,27 +62,26 @@ module.exports = {
             }
 
             try {
-                const days = interaction.options.getInteger('days') || 30;
+                const days = interaction.options.getInteger('days') || 7;
 
                 // --- Step 1: Auto-Backfill All Text Channels ---
                 await interaction.editReply(`🔄 (1/2) 모든 채널의 최근 ${days}일 채팅 기록을 백업 중...`);
 
                 const channels = await interaction.guild.channels.fetch();
-                const textChannels = channels.filter(c => c instanceof TextChannel) as unknown as TextChannel[]; // Typings can be tricky with collection filter
+                // Filter for any text-based channel (Text, News/Announcement, Voice, Thread)
+                const textChannels = channels.filter(c => c && c.isTextBased() && !c.isDMBased()) as unknown as GuildTextBasedChannel[];
 
                 let totalBackfilled = 0;
                 let channelCount = 0;
 
                 for (const channel of textChannels.values()) {
-                    if (channel instanceof TextChannel) {
-                        try {
-                            const count = await backfillChannel(channel, days);
-                            totalBackfilled += count;
-                            channelCount++;
-                            console.log(`Backfilled ${count} messages from ${channel.name}`);
-                        } catch (err) {
-                            console.error(`Failed to backfill channel ${channel.name}:`, err);
-                        }
+                    try {
+                        const count = await backfillChannel(channel, days);
+                        totalBackfilled += count;
+                        channelCount++;
+                        console.log(`Backfilled ${count} messages from ${channel.name}`);
+                    } catch (err) {
+                        console.error(`Failed to backfill channel ${channel.name}:`, err);
                     }
                 }
 
@@ -139,7 +139,7 @@ module.exports = {
 };
 
 // Helper function to backfill a single channel
-async function backfillChannel(channel: TextChannel, days: number): Promise<number> {
+async function backfillChannel(channel: GuildTextBasedChannel, days: number): Promise<number> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
