@@ -17,9 +17,10 @@ module.exports = {
             const bio = interaction.options.getString('bio', true);
             const interests = interaction.options.getString('interests', true);
             const userId = interaction.user.id;
+            const username = interaction.user.username;
 
             try {
-                await updateUser(userId, bio, interests);
+                await updateUser(userId, username, bio, interests);
                 await interaction.reply({ content: 'Profile updated successfully!', ephemeral: true });
             } catch (error) {
                 console.error(error);

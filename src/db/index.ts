@@ -22,6 +22,7 @@ const db = admin.firestore();
 // Interfaces
 export interface User {
     id: string;
+    username: string | null;
     bio: string | null;
     interests: string | null;
     last_analyzed_at?: string | null;
@@ -43,6 +44,7 @@ export async function getUser(id: string): Promise<User | undefined> {
     const data = doc.data();
     return {
         id: doc.id,
+        username: data?.username || null,
         bio: data?.bio || null,
         interests: data?.interests || null,
         last_analyzed_at: data?.last_analyzed_at?.toDate().toISOString() || null
@@ -50,8 +52,9 @@ export async function getUser(id: string): Promise<User | undefined> {
 }
 
 // NOTE: Changed to async, callers must await!
-export async function updateUser(id: string, bio: string, interests: string) {
+export async function updateUser(id: string, username: string, bio: string, interests: string) {
     await db.collection('users').doc(id).set({
+        username,
         bio,
         interests,
         updated_at: admin.firestore.FieldValue.serverTimestamp()
@@ -132,6 +135,7 @@ export async function getAllUsers(): Promise<User[]> {
         const data = doc.data();
         return {
             id: doc.id,
+            username: data.username || null,
             bio: data.bio || null,
             interests: data.interests || null,
             last_analyzed_at: data.last_analyzed_at?.toDate().toISOString() || null
