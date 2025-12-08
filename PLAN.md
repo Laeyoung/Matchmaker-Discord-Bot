@@ -46,13 +46,25 @@ To solve the "discovery" and "information overload" problems in a Discord server
 
 ## 4. Future Roadmap
 
-### Phase 2: Proactive Concierge
--   [ ] **Daily Digest**: DM users a summary of interesting topics discussed while they were away.
--   [ ] **Auto-Tagging**: analyzing user chat history to automatically suggest interest tags.
+### Phase 2: Proactive Engagement ("The Concierge")
+**Goal**: Move from reactive commands to proactive helpfulness.
+-   [ ] **Daily Digest System**
+    -   *Tech*: `node-cron` (or Cloud Scheduler if serverless).
+    -   *Logic*: Every morning, fetch the top 3 active channels' logs, use Gemini to summarize them ("Yesterday in #dev: Debate on Rust vs C++"), and DM subscribed users.
+-   [ ] **Auto-Profile Tagging**
+    -   *Logic*: A background job that analyzes a user's last 100 messages.
+    -   *Action*: If they mention "Next.js" 10+ times, the bot DMs them: "You talk about Next.js a lot. Add it to your interests?"
 
-### Phase 3: Community Health
--   [ ] **Lounge Analytics**: Identify "dead" lounges that need archiving.
--   [ ] **Smart Notifications**: Notify users only when a *highly* relevant topic is discussed (e.g., "Someone is talking about `Rust` in #dev").
+### Phase 3: Community Health & Analytics
+**Goal**: Help admins manage the noise.
+-   [ ] **"Trending Topics" Dashboard**
+    -   *Feature*: `/match trends`.
+    -   *Logic*: AI clusters keywords from all channel logs in the last 6 hours to show what the server is discussing right now.
+-   [ ] **Dead Channel Detection**
+    -   *Logic*: Query Firestore for channels where `last_scanned_at` is older than 30 days. Suggest archiving to admins.
+-   [ ] **Smart Notifications**
+    -   *Feature*: Users can subscribe to keywords (e.g., "Hiring", "Meetup").
+    -   *Logic*: When AI detects a message matching high-intent keywords, it notifies relevant users.
 
 ## 5. Deployment
 -   **Current**: Self-hosted (Personal Server).
