@@ -67,11 +67,43 @@ describe('Auto-Profile Tagging Job', () => {
 
         // --- 2. Define Logs per User ---
         mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
-            if (userId === '1') return Array(30).fill({ content: 'I love React hooks and Next.js' });
-            if (userId === '2') return Array(50).fill({ content: 'Elden Ring boss is hard' });
-            if (userId === '3') return Array(5).fill({ content: 'Hello' }); // < 20
-            if (userId === '4') return Array(50).fill({ content: 'Cooking pasta' }); // Check skipped logic
-            if (userId === '5') return Array(50).fill({ content: 'Election news' });
+            const repeat = (msgs: string[], count: number) => {
+                const results = [];
+                for (let i = 0; i < count; i++) {
+                    results.push({
+                        id: `msg_${i}`,
+                        channel_id: 'general',
+                        user_id: userId,
+                        user_name: 'test_user',
+                        content: msgs[i % msgs.length],
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                return results;
+            }
+
+            if (userId === '1') return repeat([
+                'I love React hooks',
+                'Next.js 13 is awesome',
+                'Deploying to Vercel',
+                'How to use server components?',
+                'React query is great'
+            ], 30);
+
+            if (userId === '2') return repeat([
+                'Elden Ring boss is hard',
+                'Anyone playing Steam games?',
+                'LFG specific dungeon',
+                'Dark Souls was easier',
+                'Looking for a gaming PC'
+            ], 50);
+
+            if (userId === '3') return repeat(['Hello', 'Hi', 'Good morning'], 5); // < 20
+
+            if (userId === '4') return repeat(['Cooking pasta', 'Baking bread', 'Recipe needed'], 50);
+
+            if (userId === '5') return repeat(['Election news', 'Vote now', 'Policy debate', 'City council', 'New laws'], 50);
+
             return [];
         });
 
@@ -149,11 +181,49 @@ describe('Auto-Profile Tagging Job', () => {
 
         // --- 2. Define Logs per User (Korean) ---
         mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
-            if (userId === 'kr_1') return Array(30).fill({ content: '요즘 LLM 파인튜닝이랑 RAG 아키텍처 공부 중인데 프롬프트 엔지니어링이 중요하네요.' });
-            if (userId === 'kr_2') return Array(40).fill({ content: '시드 투자 라운드 준비 중인데 IR 자료랑 피칭 덱 어떻게 만드나요? PMF 찾는 게 어렵네요.' });
-            if (userId === 'kr_3') return Array(50).fill({ content: '이번 분기 B2B 매출 목표 달성하려면 리드 제너레이션이랑 콜드 메일 더 돌려야 할 듯.' });
-            if (userId === 'kr_4') return Array(5).fill({ content: '안녕하세요' });
-            if (userId === 'kr_5') return Array(50).fill({ content: '마케팅 전략' });
+            const repeat = (msgs: string[], count: number) => {
+                const results = [];
+                for (let i = 0; i < count; i++) {
+                    results.push({
+                        id: `msg_${i}`,
+                        channel_id: 'general',
+                        user_id: userId,
+                        user_name: 'test_user_kr',
+                        content: msgs[i % msgs.length],
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                return results;
+            }
+
+            if (userId === 'kr_1') return repeat([
+                '요즘 LLM 파인튜닝 공부 중입니다.',
+                'RAG 아키텍처 구축해보신 분?',
+                '프롬프트 엔지니어링 팁 공유합니다.',
+                'OpenAI API 비용이 너무 비싸네요.',
+                'HuggingFace 모델 추천 부탁드려요.'
+            ], 30);
+
+            if (userId === 'kr_2') return repeat([
+                '시드 투자 라운드 준비 중입니다.',
+                'IR 자료 수정만 10번째네요.',
+                '피칭 덱 템플릿 공유 가능할까요?',
+                'PMF 찾는 과정이 정말 험난하네요.',
+                'VC 미팅 잡기가 하늘의 별따기입니다.'
+            ], 40);
+
+            if (userId === 'kr_3') return repeat([
+                '이번 분기 B2B 매출 목표 달성해야 합니다.',
+                '리드 제너레이션 툴 추천해주세요.',
+                '콜드 메일 오픈율 올리는 팁 있을까요?',
+                '고객 미팅 다녀왔는데 반응이 좋네요.',
+                '영업 파이프라인 관리 어떻게 하시나요?'
+            ], 50);
+
+            if (userId === 'kr_4') return repeat(['안녕하세요', '반갑습니다', '가입인사 드립니다'], 5);
+
+            if (userId === 'kr_5') return repeat(['마케팅 전략 회의', 'SNS 광고 효율', '브랜딩 캠페인', '퍼포먼스 마케팅', '콘텐츠 기획'], 50);
+
             return [];
         });
 
