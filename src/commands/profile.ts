@@ -36,13 +36,31 @@ module.exports = {
     async execute(interaction: ChatInputCommandInteraction) {
         if (interaction.options.getSubcommand() === 'update') {
             const role = interaction.options.getString('role', true);
-            const interests = interaction.options.getString('interests', true);
+            const rawInterests = interaction.options.getString('interests', true);
+
+            // UX Polish: Clean up interests input (normalize separators to comma+space)
+            const interests = rawInterests
+                .split(',')
+                .map(s => s.trim())
+                .filter(s => s.length > 0)
+                .join(', ');
+
             const userId = interaction.user.id;
             const username = interaction.user.username;
 
             try {
                 await updateUser(userId, username, role, interests);
-                await interaction.reply({ content: '프로필이 성공적으로 업데이트되었습니다!', ephemeral: true });
+
+                // UX Improvement: Show immediate feedback with formatted result
+                const embed = new EmbedBuilder()
+                    .setTitle('✅ 프로필이 업데이트되었습니다!')
+                    .setColor(0x00FF00) // Green for success
+                    .addFields(
+                        { name: '역할', value: role, inline: true },
+                        { name: '관심사', value: interests || '*없음*', inline: false }
+                    );
+
+                await interaction.reply({ embeds: [embed], ephemeral: true });
             } catch (error) {
                 console.error(error);
                 await interaction.reply({ content: '프로필 업데이트에 실패했습니다.', ephemeral: true });
