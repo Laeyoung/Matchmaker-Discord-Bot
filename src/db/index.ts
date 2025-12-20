@@ -124,7 +124,7 @@ export async function getRecentLogs(channelId: string, limit: number = 50): Prom
     }).reverse();
 }
 
-export async function getUserRecentLogs(userId: string, days: number = 30): Promise<ChannelLog[]> {
+export async function getUserRecentLogs(userId: string, days: number = 30, limit: number = 100): Promise<ChannelLog[]> {
     const since = new Date();
     since.setDate(since.getDate() - days);
 
@@ -132,6 +132,7 @@ export async function getUserRecentLogs(userId: string, days: number = 30): Prom
         .where('user_id', '==', userId)
         .where('timestamp', '>=', admin.firestore.Timestamp.fromDate(since))
         .orderBy('timestamp', 'desc')
+        .limit(limit)
         .get();
 
     return snapshot.docs.map(doc => {
