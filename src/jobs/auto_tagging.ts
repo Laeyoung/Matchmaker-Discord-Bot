@@ -32,8 +32,8 @@ async function runAutoTagging(client: Client) {
         }
 
         try {
-            // Fetch recent messages
-            const logs = await getUserRecentLogs(user.id, 100);
+            // Fetch recent messages (Last 100 days, but max 100 messages)
+            const logs = await getUserRecentLogs(user.id, 100, 100);
 
             // Require a minimum amount of activity to analyze
             if (logs.length < 20) continue;

@@ -285,7 +285,7 @@ describe('Auto-Profile Tagging Job', () => {
         }));
 
         // User KR_4 (Quiet): Should Skip
-        expect(mockGetUserRecentLogs).toHaveBeenCalledWith('kr_4', expect.anything());
+        expect(mockGetUserRecentLogs).toHaveBeenCalledWith('kr_4', 100, 100);
         // Should NOT trigger mockSuggestInterests for KR_4 (length Check)
         // Since we are reusing the mock, we can check that it wasn't called with KR_4 logs (e.g. "안녕하세요")
         // But simpler to rely on the fact that if it was called, it would likely fail or we'd see a fetch. 
