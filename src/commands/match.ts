@@ -40,7 +40,7 @@ module.exports = {
                 const matchedIds = await AIService.matchPeople(topic, profiles);
 
                 if (matchedIds.length === 0) {
-                    await interaction.editReply('일치하는 프로필을 찾을 수 없습니다.');
+                    await interaction.editReply(`아쉽게도 **${topic}** 관련 프로필을 찾지 못했어요. 😢\n조금 더 넓은 주제로 검색해보시거나, 다른 키워드를 시도해보세요!`);
                     return;
                 }
 
@@ -51,7 +51,7 @@ module.exports = {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
                 } else {
                     console.error(error);
-                    await interaction.editReply("매칭 중 오류가 발생했습니다.");
+                    await interaction.editReply("죄송합니다, 매칭 중에 문제가 발생했어요. 😵\n잠시 후 다시 시도해주시겠어요?");
                 }
             }
         } else if (interaction.options.getSubcommand() === 'lounge') {
@@ -72,7 +72,7 @@ module.exports = {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
                 } else {
                     console.error(error);
-                    await interaction.editReply("요약 생성 중 오류가 발생했습니다.");
+                    await interaction.editReply("죄송합니다, 요약을 생성하는 중에 문제가 발생했어요. 😵\n잠시 후 다시 시도해주시겠어요?");
                 }
             }
         } else if (interaction.options.getSubcommand() === 'auto') {
@@ -106,7 +106,7 @@ module.exports = {
                 );
 
                 if (matchedIds.length === 0) {
-                    await interaction.editReply("비슷한 관심사를 가진 분을 찾지 못했어요.");
+                    await interaction.editReply("아직 비슷한 관심사를 가진 분을 찾지 못했어요. 😢\n`/profile update` 명령어로 프로필을 더 자세히 작성하면 매칭 확률이 올라가요!");
                     return;
                 }
 
@@ -123,7 +123,7 @@ module.exports = {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
                 } else {
                     console.error(error);
-                    await interaction.editReply("매칭 중 오류가 발생했습니다.");
+                    await interaction.editReply("죄송합니다, 매칭 중에 문제가 발생했어요. 😵\n잠시 후 다시 시도해주시겠어요?");
                 }
             }
         }
