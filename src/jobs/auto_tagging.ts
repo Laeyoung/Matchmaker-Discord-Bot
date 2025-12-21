@@ -33,7 +33,8 @@ async function runAutoTagging(client: Client) {
 
         try {
             // Fetch recent messages
-            const logs = await getUserRecentLogs(user.id, 100);
+            // Optimize: Limit to 100 recent messages to prevent AI context overflow and memory issues
+            const logs = await getUserRecentLogs(user.id, 100, 100);
 
             // Require a minimum amount of activity to analyze
             if (logs.length < 20) continue;

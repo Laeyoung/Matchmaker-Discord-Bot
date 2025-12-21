@@ -155,7 +155,7 @@ describe('Auto-Profile Tagging Job', () => {
         // So User 3 should NOT trigger suggestInterests.
 
         // User 4 (Recent): Should SKIP fetching logs entirely
-        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('4', expect.anything());
+        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('4', expect.anything(), expect.anything());
 
         // User 5 (No new interests): AI called, but returns [], so NO DM
         expect(mockClient.users.fetch).not.toHaveBeenCalledWith('5');
@@ -285,7 +285,7 @@ describe('Auto-Profile Tagging Job', () => {
         }));
 
         // User KR_4 (Quiet): Should Skip
-        expect(mockGetUserRecentLogs).toHaveBeenCalledWith('kr_4', expect.anything());
+        expect(mockGetUserRecentLogs).toHaveBeenCalledWith('kr_4', expect.anything(), expect.anything());
         // Should NOT trigger mockSuggestInterests for KR_4 (length Check)
         // Since we are reusing the mock, we can check that it wasn't called with KR_4 logs (e.g. "안녕하세요")
         // But simpler to rely on the fact that if it was called, it would likely fail or we'd see a fetch. 
@@ -293,7 +293,7 @@ describe('Auto-Profile Tagging Job', () => {
         expect(mockClient.users.fetch).not.toHaveBeenCalledWith('kr_4');
 
         // User KR_5 (Cooldown): Should Skip Logs Fetch
-        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('kr_5', expect.anything());
+        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('kr_5', expect.anything(), expect.anything());
 
         console.log('Test passed: Verified 5 Korean user scenarios.');
     });
