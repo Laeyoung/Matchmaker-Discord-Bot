@@ -40,6 +40,12 @@ module.exports = {
             const userId = interaction.user.id;
             const username = interaction.user.username;
 
+            // Security: Validate input length
+            if (interests.length > 200) {
+                await interaction.reply({ content: '관심사는 200자 이내로 입력해주세요.', ephemeral: true });
+                return;
+            }
+
             try {
                 await updateUser(userId, username, role, interests);
                 await interaction.reply({ content: '프로필이 성공적으로 업데이트되었습니다!', ephemeral: true });
