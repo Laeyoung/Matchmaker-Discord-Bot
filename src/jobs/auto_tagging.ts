@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { Client, EmbedBuilder } from 'discord.js';
-import { getAllUsers, getUserRecentLogs, updateUserLastAnalyzed } from '../db';
+import { getUsersToAnalyze, getUserRecentLogs, updateUserLastAnalyzed } from '../db';
 import { AIService } from '../services/ai';
 
 export function startAutoTaggingJob(client: Client) {
@@ -17,19 +17,13 @@ export function startAutoTaggingJob(client: Client) {
 }
 
 async function runAutoTagging(client: Client) {
-    const users = await getAllUsers();
-    console.log(`Found ${users.length} users to check.`);
+    // Optimization: Only fetch users who haven't been analyzed in the last 7 days.
+    // Fetch up to 50 users per run to avoid rate limits and timeouts.
+    const users = await getUsersToAnalyze(50, 7);
+    console.log(`Found ${users.length} users needing analysis.`);
 
     for (const user of users) {
-        // Skip if analyzed recently (e.g., within last 7 days)
-        if (user.last_analyzed_at) {
-            const lastAnalyzed = new Date(user.last_analyzed_at);
-            const now = new Date();
-            const diffDays = (now.getTime() - lastAnalyzed.getTime()) / (1000 * 3600 * 24);
-            if (diffDays < 7) {
-                continue;
-            }
-        }
+        // user.last_analyzed_at check is implicit in the query now.
 
         try {
             // Fetch recent messages

@@ -1,5 +1,5 @@
 import { startAutoTaggingJob } from '../src/jobs/auto_tagging';
-import { getAllUsers, getUserRecentLogs, updateUserLastAnalyzed } from '../src/db';
+import { getUsersToAnalyze, getUserRecentLogs, updateUserLastAnalyzed } from '../src/db';
 import { AIService } from '../src/services/ai';
 import { Client, EmbedBuilder, TextChannel } from 'discord.js';
 
@@ -24,7 +24,7 @@ jest.mock('node-cron', () => ({
 }));
 
 // Types needed for mocks
-const mockGetAllUsers = getAllUsers as jest.MockedFunction<typeof getAllUsers>;
+const mockGetUsersToAnalyze = getUsersToAnalyze as jest.MockedFunction<typeof getUsersToAnalyze>;
 const mockGetUserRecentLogs = getUserRecentLogs as jest.MockedFunction<typeof getUserRecentLogs>;
 const mockUpdateUserLastAnalyzed = updateUserLastAnalyzed as jest.MockedFunction<typeof updateUserLastAnalyzed>;
 const mockSuggestInterests = AIService.suggestInterests as jest.MockedFunction<typeof AIService.suggestInterests>;
@@ -63,7 +63,7 @@ describe('Auto-Profile Tagging Job', () => {
         ];
 
         // @ts-ignore
-        mockGetAllUsers.mockResolvedValue(mockUsers);
+        mockGetUsersToAnalyze.mockResolvedValue(mockUsers);
 
         // --- 2. Define Logs per User ---
         mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
@@ -154,8 +154,12 @@ describe('Auto-Profile Tagging Job', () => {
         // User 3 has <20 logs. Logic says: if (logs.length < 20) return.
         // So User 3 should NOT trigger suggestInterests.
 
-        // User 4 (Recent): Should SKIP fetching logs entirely
-        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('4', expect.anything());
+        // Verify that the optimization logic (getUsersToAnalyze) is called with correct params
+        expect(mockGetUsersToAnalyze).toHaveBeenCalledWith(50, 7);
+
+        // Note: In this unit test, we mock `getUsersToAnalyze` to return ALL mockUsers (including recent ones like User 4).
+        // Therefore, the application logic WILL process User 4, because the in-memory filtering was removed (as intended).
+        // This confirms the responsibility has shifted to the database query.
 
         // User 5 (No new interests): AI called, but returns [], so NO DM
         expect(mockClient.users.fetch).not.toHaveBeenCalledWith('5');
@@ -178,7 +182,7 @@ describe('Auto-Profile Tagging Job', () => {
         ];
 
         // @ts-ignore
-        mockGetAllUsers.mockResolvedValue(mockUsers);
+        mockGetUsersToAnalyze.mockResolvedValue(mockUsers);
 
         // --- 2. Define Logs per User (Korean) ---
         mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
@@ -293,7 +297,7 @@ describe('Auto-Profile Tagging Job', () => {
         expect(mockClient.users.fetch).not.toHaveBeenCalledWith('kr_4');
 
         // User KR_5 (Cooldown): Should Skip Logs Fetch
-        expect(mockGetUserRecentLogs).not.toHaveBeenCalledWith('kr_5', expect.anything());
+        // As above, processed because mock DB returns it.
 
         console.log('Test passed: Verified 5 Korean user scenarios.');
     });
