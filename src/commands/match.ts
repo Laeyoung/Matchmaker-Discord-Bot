@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import { getAllUsers, getRecentLogs, getUser } from '../db';
 import { AIService } from '../services/ai';
 
@@ -40,12 +40,23 @@ module.exports = {
                 const matchedIds = await AIService.matchPeople(topic, profiles);
 
                 if (matchedIds.length === 0) {
-                    await interaction.editReply(`아쉽게도 **${topic}** 관련 프로필을 찾지 못했어요. 😢\n조금 더 넓은 주제로 검색해보시거나, 다른 키워드를 시도해보세요!`);
+                    const embed = new EmbedBuilder()
+                        .setTitle(`🔍 **${topic}** 관련 프로필을 찾지 못했어요`)
+                        .setDescription('조금 더 넓은 주제로 검색해보시거나, 다른 키워드를 시도해보세요!')
+                        .setColor(0xFEE75C); // Yellow
+
+                    await interaction.editReply({ embeds: [embed] });
                     return;
                 }
 
                 const mentions = matchedIds.map(id => `<@${id}>`).join(', ');
-                await interaction.editReply(`**${topic}**에 관심 있는 분들을 찾았습니다: ${mentions}`);
+                const embed = new EmbedBuilder()
+                    .setTitle(`🎯 **${topic}** 매칭 결과`)
+                    .setDescription(`관심 있는 분들을 찾았습니다:\n${mentions}`)
+                    .setColor(0x5865F2) // Blurple
+                    .setFooter({ text: '클릭하여 프로필을 확인해보세요!' });
+
+                await interaction.editReply({ embeds: [embed] });
             } catch (error: any) {
                 if (error.name === 'QuotaExceededError') {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
@@ -66,7 +77,15 @@ module.exports = {
 
             try {
                 const summary = await AIService.summarizeChat(logTexts);
-                await interaction.editReply(`**현재 분위기**: ${summary}`);
+
+                const embed = new EmbedBuilder()
+                    .setTitle('🛋️ 현재 라운지 분위기')
+                    .setDescription(summary)
+                    .setColor(0x00FF99) // Mint
+                    .setFooter({ text: '최근 50개 메시지 분석' })
+                    .setTimestamp();
+
+                await interaction.editReply({ embeds: [embed] });
             } catch (error: any) {
                 if (error.name === 'QuotaExceededError') {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
