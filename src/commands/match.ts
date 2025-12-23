@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import { getAllUsers, getRecentLogs, getUser } from '../db';
 import { AIService } from '../services/ai';
 
@@ -28,8 +28,6 @@ module.exports = {
             const topic = interaction.options.getString('topic', true);
 
             const allUsers = await getAllUsers();
-            // Filter out empty profiles if needed, or let AI handle it.
-            // We pass formatted profiles to AI
             const profiles = allUsers.map((u: any) => ({
                 id: u.id,
                 role: u.role || '',
@@ -40,12 +38,22 @@ module.exports = {
                 const matchedIds = await AIService.matchPeople(topic, profiles);
 
                 if (matchedIds.length === 0) {
-                    await interaction.editReply(`아쉽게도 **${topic}** 관련 프로필을 찾지 못했어요. 😢\n조금 더 넓은 주제로 검색해보시거나, 다른 키워드를 시도해보세요!`);
+                    const embed = new EmbedBuilder()
+                        .setTitle('매칭 결과 없음')
+                        .setDescription(`아쉽게도 **${topic}** 관련 프로필을 찾지 못했어요. 😢\n조금 더 넓은 주제로 검색해보시거나, 다른 키워드를 시도해보세요!`)
+                        .setColor(0x95A5A6); // Gray
+                    await interaction.editReply({ embeds: [embed] });
                     return;
                 }
 
                 const mentions = matchedIds.map(id => `<@${id}>`).join(', ');
-                await interaction.editReply(`**${topic}**에 관심 있는 분들을 찾았습니다: ${mentions}`);
+                const embed = new EmbedBuilder()
+                    .setTitle(`"${topic}" 매칭 결과`)
+                    .setDescription(`**${topic}**에 관심 있는 분들을 찾았습니다!`)
+                    .addFields({ name: '매칭된 멤버', value: mentions })
+                    .setColor(0x5865F2); // Blurple
+
+                await interaction.editReply({ embeds: [embed] });
             } catch (error: any) {
                 if (error.name === 'QuotaExceededError') {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
@@ -66,7 +74,15 @@ module.exports = {
 
             try {
                 const summary = await AIService.summarizeChat(logTexts);
-                await interaction.editReply(`**현재 분위기**: ${summary}`);
+
+                const embed = new EmbedBuilder()
+                    .setTitle('🍸 라운지 브리핑')
+                    .setDescription(summary)
+                    .setColor(0x00FF99) // Mint
+                    .setFooter({ text: '최근 50개 메시지 기반 분석' })
+                    .setTimestamp();
+
+                await interaction.editReply({ embeds: [embed] });
             } catch (error: any) {
                 if (error.name === 'QuotaExceededError') {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
@@ -106,18 +122,31 @@ module.exports = {
                 );
 
                 if (matchedIds.length === 0) {
-                    await interaction.editReply("아직 비슷한 관심사를 가진 분을 찾지 못했어요. 😢\n`/profile update` 명령어로 프로필을 더 자세히 작성하면 매칭 확률이 올라가요!");
+                    const embed = new EmbedBuilder()
+                        .setTitle('매칭 결과 없음')
+                        .setDescription("아직 비슷한 관심사를 가진 분을 찾지 못했어요. 😢\n`/profile update` 명령어로 프로필을 더 자세히 작성하면 매칭 확률이 올라가요!")
+                        .setColor(0x95A5A6); // Gray
+                    await interaction.editReply({ embeds: [embed] });
                     return;
                 }
 
                 const matchedProfiles = candidates.filter(c => matchedIds.includes(c.id));
 
-                const responseLines = matchedProfiles.map(p => {
+                const embed = new EmbedBuilder()
+                    .setTitle('💘 추천 매칭')
+                    .setDescription(`**${interaction.user.username}**님과 관심사가 비슷한 분들을 찾았습니다!`)
+                    .setColor(0xEB459E); // Pink
+
+                matchedProfiles.forEach(p => {
                     const roleStr = p.role ? `(${p.role})` : '';
-                    return `- **${p.username}** ${roleStr}\n  관심사: ${p.interests}`;
+                    embed.addFields({
+                        name: `${p.username} ${roleStr}`,
+                        value: `관심사: ${p.interests || '없음'}`,
+                        inline: false
+                    });
                 });
 
-                await interaction.editReply(`**${interaction.user.username}**님과 관심사가 비슷한 분들을 찾았습니다!\n\n${responseLines.join('\n\n')}`);
+                await interaction.editReply({ embeds: [embed] });
             } catch (error: any) {
                 if (error.name === 'QuotaExceededError') {
                     await interaction.editReply("지금 AI 사용량이 많아 잠시 쉬고 있어요. 잠시 후 다시 시도해 주세요! (Quota Exceeded)");
