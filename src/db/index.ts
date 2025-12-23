@@ -164,4 +164,25 @@ export async function getAllUsers(): Promise<User[]> {
     });
 }
 
+export async function getUsersForAnalysis(limit: number = 100): Promise<User[]> {
+    // We prioritize users who haven't been analyzed recently.
+    // Note: This relies on the field 'last_analyzed_at' being indexed.
+    // Users with null/missing last_analyzed_at will appear first in ascending order.
+    const snapshot = await db.collection('users')
+        .orderBy('last_analyzed_at', 'asc')
+        .limit(limit)
+        .get();
+
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            username: data.username || null,
+            role: data.role || null,
+            interests: data.interests || null,
+            last_analyzed_at: data.last_analyzed_at?.toDate().toISOString() || null
+        };
+    });
+}
+
 export default db;

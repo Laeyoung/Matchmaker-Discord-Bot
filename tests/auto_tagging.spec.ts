@@ -1,5 +1,5 @@
 import { startAutoTaggingJob } from '../src/jobs/auto_tagging';
-import { getAllUsers, getUserRecentLogs, updateUserLastAnalyzed } from '../src/db';
+import { getUsersForAnalysis, getUserRecentLogs, updateUserLastAnalyzed } from '../src/db';
 import { AIService } from '../src/services/ai';
 import { Client, EmbedBuilder, TextChannel } from 'discord.js';
 
@@ -24,7 +24,7 @@ jest.mock('node-cron', () => ({
 }));
 
 // Types needed for mocks
-const mockGetAllUsers = getAllUsers as jest.MockedFunction<typeof getAllUsers>;
+const mockGetUsersForAnalysis = getUsersForAnalysis as jest.MockedFunction<typeof getUsersForAnalysis>;
 const mockGetUserRecentLogs = getUserRecentLogs as jest.MockedFunction<typeof getUserRecentLogs>;
 const mockUpdateUserLastAnalyzed = updateUserLastAnalyzed as jest.MockedFunction<typeof updateUserLastAnalyzed>;
 const mockSuggestInterests = AIService.suggestInterests as jest.MockedFunction<typeof AIService.suggestInterests>;
@@ -63,7 +63,7 @@ describe('Auto-Profile Tagging Job', () => {
         ];
 
         // @ts-ignore
-        mockGetAllUsers.mockResolvedValue(mockUsers);
+        mockGetUsersForAnalysis.mockResolvedValue(mockUsers);
 
         // --- 2. Define Logs per User ---
         mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
@@ -178,7 +178,7 @@ describe('Auto-Profile Tagging Job', () => {
         ];
 
         // @ts-ignore
-        mockGetAllUsers.mockResolvedValue(mockUsers);
+        mockGetUsersForAnalysis.mockResolvedValue(mockUsers);
 
         // --- 2. Define Logs per User (Korean) ---
         mockGetUserRecentLogs.mockImplementation(async (userId, limit) => {
