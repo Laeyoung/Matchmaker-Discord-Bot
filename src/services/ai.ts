@@ -31,9 +31,25 @@ export class QuotaExceededError extends Error {
     }
 }
 
+// 🛡️ Sentinel: Helper to sanitize input to prevent prompt injection
+// Prevents users from breaking out of "..." or <tag> blocks
+function sanitizeForPrompt(input: string, delimiterType: 'quotes' | 'xml' = 'quotes'): string {
+    if (delimiterType === 'quotes') {
+        // Replace triple quotes with single quotes to prevent breaking out
+        return input.replace(/"""/g, '"');
+    } else {
+        // Remove closing tags for XML-style injection prevention
+        // And maybe also < and > if we want to be strict, but removing the structure breaking parts is key.
+        // We will escape < and > to be safe.
+        return input.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+}
+
 export class AIService {
     static async summarizeChat(messages: string[]): Promise<string> {
         if (!messages || messages.length === 0) return 'No messages to summarize.';
+
+        const safeMessages = messages.map(m => sanitizeForPrompt(m, 'quotes'));
 
         const prompt = `
       You are a helpful assistant for a Discord server.
@@ -41,7 +57,7 @@ export class AIService {
       
       Logs:
       """
-      ${messages.join('\n')}
+      ${safeMessages.join('\n')}
       """
     `;
 
@@ -60,13 +76,20 @@ export class AIService {
     static async matchPeople(query: string, profiles: { id: string, role: string, interests: string }[]): Promise<string[]> {
         if (profiles.length === 0) return [];
 
+        const safeQuery = sanitizeForPrompt(query, 'xml');
+
         // Create a document for the AI to analyze
-        const profileText = profiles.map(p => `User ID: ${p.id}, Role: ${p.role || 'None'}, Interests: ${p.interests || 'None'}`).join('\n');
+        // We also sanitize profile content just in case users put malicious content in their profiles
+        const profileText = profiles.map(p => {
+             const safeRole = sanitizeForPrompt(p.role || 'None', 'xml');
+             const safeInterests = sanitizeForPrompt(p.interests || 'None', 'xml');
+             return `User ID: ${p.id}, Role: ${safeRole}, Interests: ${safeInterests}`;
+        }).join('\n');
 
         const prompt = `
       You are a Matchmaker Bot. A user is looking for people with the following interest:
       <query>
-      ${query}
+      ${safeQuery}
       </query>
       
       Here is a list of users:
@@ -99,16 +122,20 @@ export class AIService {
     static async suggestInterests(messages: string[], currentInterests: string): Promise<string[]> {
         if (!messages || messages.length === 0) return [];
 
+        const safeMessages = messages.map(m => sanitizeForPrompt(m, 'quotes'));
+        // currentInterests is also user input
+        const safeInterests = sanitizeForPrompt(currentInterests, 'quotes');
+
         const prompt = `
       You are a helpful community manager. 
       Analyze the following messages sent by a user and their current interests.
       Identify if there are any NEW topics or specific technologies they talk about frequently or passionately that are NOT currently in their interests.
       
-      Current Interests: "${currentInterests}"
+      Current Interests: "${safeInterests}"
       
       User Messages:
       """
-      ${messages.join('\n')}
+      ${safeMessages.join('\n')}
       """
       
       Guidelines:
@@ -141,16 +168,22 @@ export class AIService {
     static async matchSimilarUsers(targetUser: { role: string, interests: string }, candidates: { id: string, username: string, role: string, interests: string }[]): Promise<string[]> {
         if (candidates.length === 0) return [];
 
-        const candidatesText = candidates.map(c =>
-            `ID: ${c.id}, Name: ${c.username}, Role: ${c.role || 'None'}, Interests: ${c.interests || 'None'}`
-        ).join('\n');
+        const safeTargetRole = sanitizeForPrompt(targetUser.role || 'None', 'quotes');
+        const safeTargetInterests = sanitizeForPrompt(targetUser.interests || 'None', 'quotes');
+
+        const candidatesText = candidates.map(c => {
+            const safeRole = sanitizeForPrompt(c.role || 'None', 'quotes');
+            const safeInterests = sanitizeForPrompt(c.interests || 'None', 'quotes');
+            const safeUsername = sanitizeForPrompt(c.username, 'quotes');
+            return `ID: ${c.id}, Name: ${safeUsername}, Role: ${safeRole}, Interests: ${safeInterests}`;
+        }).join('\n');
 
         const prompt = `
       You are a Matchmaker Bot.
       
       Target User Profile:
-      Role: "${targetUser.role || 'None'}"
-      Interests: "${targetUser.interests || 'None'}"
+      Role: "${safeTargetRole}"
+      Interests: "${safeTargetInterests}"
       
       Candidate Users:
       """
