@@ -92,13 +92,18 @@ module.exports = {
                     return;
                 }
 
+                const lastAnalyzed = user.last_analyzed_at
+                    ? `<t:${Math.floor(new Date(user.last_analyzed_at).getTime() / 1000)}:R>`
+                    : '*없음*';
+
                 const embed = new EmbedBuilder()
                     .setTitle(`${user.username || '사용자'}님의 프로필`)
                     .setColor(0x0099FF)
+                    .setThumbnail(interaction.user.displayAvatarURL())
                     .addFields(
-                        { name: '역할', value: user.role || '*역할 없음*' },
-                        { name: '관심사', value: user.interests || '*관심사 없음*' },
-                        { name: '최근 분석', value: user.last_analyzed_at ? new Date(user.last_analyzed_at).toLocaleString('ko-KR') : '없음' }
+                        { name: '역할', value: user.role || '*역할 없음*', inline: true },
+                        { name: '최근 분석', value: lastAnalyzed, inline: true },
+                        { name: '관심사', value: user.interests || '*관심사 없음*', inline: false }
                     )
                     .setTimestamp();
 
