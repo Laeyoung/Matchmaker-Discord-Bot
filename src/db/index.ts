@@ -164,4 +164,69 @@ export async function getAllUsers(): Promise<User[]> {
     });
 }
 
+export async function getUsersForAnalysis(limit: number = 50): Promise<User[]> {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const timestampThreshold = admin.firestore.Timestamp.fromDate(sevenDaysAgo);
+
+    const usersRef = db.collection('users');
+    const users: User[] = [];
+
+    // Query 1: Users analyzed long ago
+    // Note: This excludes documents where last_analyzed_at is missing/null
+    const staleSnapshot = await usersRef
+        .where('last_analyzed_at', '<', timestampThreshold)
+        .orderBy('last_analyzed_at', 'asc')
+        .limit(limit)
+        .get();
+
+    staleSnapshot.forEach(doc => {
+        const data = doc.data();
+        users.push({
+            id: doc.id,
+            username: data.username || null,
+            role: data.role || null,
+            interests: data.interests || null,
+            last_analyzed_at: data.last_analyzed_at?.toDate().toISOString() || null
+        });
+    });
+
+    // Query 2: New users (missing last_analyzed_at or null)
+    // Firestore cannot query missing fields efficiently without a workaround or full scan.
+    // However, we can try querying for explicit NULL if the data is stored as such.
+    // If last_analyzed_at is undefined, this query won't catch it.
+    // Given the constraints and the request for optimization, we prioritize the stale users.
+    // If the stale query didn't fill the limit, we could try to fetch more?
+    // Since we cannot efficiently query 'missing' fields without getAllUsers (which we are removing),
+    // we accept that new users might be missed until they are manually updated or we implement a different mechanism.
+    // BUT, we can try to support 'null' if it exists.
+
+    // Attempt to fill the remaining slots with users explicitly marked as null
+    if (users.length < limit) {
+         // Note: .where('last_analyzed_at', '==', null) works for fields explicitly set to null.
+         // It does NOT find missing fields.
+         const remaining = limit - users.length;
+         const nullSnapshot = await usersRef
+            .where('last_analyzed_at', '==', null)
+            .limit(remaining)
+            .get();
+
+         nullSnapshot.forEach(doc => {
+            // Avoid duplicates if any overlap occurs (unlikely with these queries)
+            if (!users.find(u => u.id === doc.id)) {
+                const data = doc.data();
+                users.push({
+                    id: doc.id,
+                    username: data.username || null,
+                    role: data.role || null,
+                    interests: data.interests || null,
+                    last_analyzed_at: null // Explicitly null
+                });
+            }
+         });
+    }
+
+    return users;
+}
+
 export default db;
