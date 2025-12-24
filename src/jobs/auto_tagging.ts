@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { Client, EmbedBuilder } from 'discord.js';
-import { getAllUsers, getUserRecentLogs, updateUserLastAnalyzed } from '../db';
+import { getUsersForAnalysis, getUserRecentLogs, updateUserLastAnalyzed } from '../db';
 import { AIService } from '../services/ai';
 
 export function startAutoTaggingJob(client: Client) {
@@ -17,16 +17,18 @@ export function startAutoTaggingJob(client: Client) {
 }
 
 async function runAutoTagging(client: Client) {
-    const users = await getAllUsers();
-    console.log(`Found ${users.length} users to check.`);
+    // Optimization: Only fetch a batch of users who haven't been analyzed recently
+    const users = await getUsersForAnalysis(50);
+    console.log(`Found ${users.length} users to analyze.`);
 
     for (const user of users) {
-        // Skip if analyzed recently (e.g., within last 7 days)
+        // Double check time constraint just in case (though query handles ordering)
         if (user.last_analyzed_at) {
             const lastAnalyzed = new Date(user.last_analyzed_at);
             const now = new Date();
             const diffDays = (now.getTime() - lastAnalyzed.getTime()) / (1000 * 3600 * 24);
             if (diffDays < 7) {
+                // Should not happen with correct query, but good safety
                 continue;
             }
         }
@@ -36,7 +38,11 @@ async function runAutoTagging(client: Client) {
             const logs = await getUserRecentLogs(user.id, 100, 100);
 
             // Require a minimum amount of activity to analyze
-            if (logs.length < 20) continue;
+            if (logs.length < 20) {
+                 // Optimization: Mark as analyzed even if skipped to prevent daily re-checks of inactive users
+                 await updateUserLastAnalyzed(user.id);
+                 continue;
+            }
 
             const messages = logs.map(l => l.content);
             const currentInterests = user.interests || '';
