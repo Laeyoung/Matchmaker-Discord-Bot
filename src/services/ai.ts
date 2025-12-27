@@ -1,4 +1,4 @@
-import { GemBack } from 'gemback';
+import { GemBack, GeminiBackError } from 'gemback';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -11,16 +11,21 @@ const client = new GemBack({
 });
 
 function isQuotaError(error: any): boolean {
-    if (error?.status === 429 || error?.toString().toLowerCase().includes('quota') || error?.toString().toLowerCase().includes('429')) return true;
-    if (error?.code === 'ALL_MODELS_FAILED' && Array.isArray(error.allAttempts)) {
-        return error.allAttempts.some((attempt: any) =>
-            attempt.statusCode === 429 ||
-            (attempt.error && (
-                attempt.error.toString().toLowerCase().includes('quota') ||
-                attempt.error.toString().toLowerCase().includes('429')
-            ))
-        );
+    if (error instanceof GeminiBackError) {
+        if (error.statusCode === 429) return true;
+        if (error.code === 'ALL_MODELS_FAILED' && error.allAttempts) {
+            return error.allAttempts.some((attempt) =>
+                attempt.statusCode === 429 ||
+                (attempt.error && (
+                    attempt.error.toString().toLowerCase().includes('quota') ||
+                    attempt.error.toString().toLowerCase().includes('429')
+                ))
+            );
+        }
     }
+
+    if (error?.status === 429 || error?.toString().toLowerCase().includes('quota') || error?.toString().toLowerCase().includes('429')) return true;
+
     return false;
 }
 
